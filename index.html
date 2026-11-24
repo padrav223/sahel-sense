@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12703A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sahel Sense – Les signalements</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.searchrow{display:flex;gap:8px;padding:10px 14px 6px}
+.searchrow input{padding-left:40px;border-radius:26px;box-shadow:var(--shadow);border-color:transparent;height:48px}
+.sbox{position:relative;flex:1}.sbox svg{position:absolute;left:13px;top:13px;width:22px;height:22px;color:var(--mute)}
+.round{width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:var(--shadow);color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+.toolbar{display:flex;gap:8px;padding:2px 14px 10px;align-items:center}
+.seg{display:flex;background:#fff;border-radius:24px;padding:3px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:20px;padding:8px 14px;font-weight:800;color:var(--mute);display:flex;gap:6px;align-items:center}
+.seg button.on{background:var(--green-l);color:var(--green)}
+.toolbar .grow{flex:1}
+.badge{background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:2px}
+#map{height:46vh;min-height:300px;border-radius:20px;margin:0 14px;box-shadow:var(--shadow)}
+.zonebar{margin:0 14px 10px;background:var(--green-l);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.zonebar b{color:var(--green-d)}.zonebar button{margin-left:auto;border:0;background:#fff;border-radius:50%;width:30px;height:30px}
+.panel{background:#fff;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:500;padding:14px 14px 4px;box-shadow:0 -6px 20px rgba(16,40,28,.10)}
+.panel h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+.panel h2 a{margin-left:auto;font-size:14px;color:var(--green);font-weight:800;text-decoration:none;cursor:pointer}
+.list{padding:0 14px}
+.more{margin:4px 14px 14px;width:calc(100% - 28px)}
+.zone-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.zone-card .h{display:flex;align-items:center;gap:8px;cursor:pointer}
+.zone-card .h b{flex:1;font-size:16px}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0;display:flex}
+.bar i{display:block;height:100%}
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qs button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700}
+.tl{margin:10px 0;padding-left:16px;border-left:3px solid var(--line)}
+.tl div{margin:0 0 8px;font-size:14px;position:relative}
+.tl div:before{content:"";position:absolute;left:-23px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions .btn,.actions a{flex:1;min-width:140px;text-decoration:none}
+</style>
+</head>
+<body>
+<header id="top" class="top"></header>
+<main>
+  <div class="searchrow">
+    <div class="sbox">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 109.500 16a6.500 6.500 0 004.200-1.600l.3.300v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 110-9 4.500 4.500 0 010 9z"/></svg>
+      <input type="search" id="q" data-ph="search" autocomplete="off">
+    </div>
+    <button class="round" id="locBtn" aria-label="Ma position"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.900 3A9 9 0 0013 3.100V1h-2v2.100A9 9 0 003.100 11H1v2h2.100A9 9 0 0011 20.900V23h2v-2.100a9 9 0 007.900-7.900H23v-2h-2.100zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
+  </div>
+  <div class="scroll-x" id="chips"></div>
+  <div class="toolbar">
+    <div class="seg"><button id="mMap" class="on">🗺️ <span data-i18n="map"></span></button><button id="mList">📋 <span data-i18n="list"></span></button></div>
+    <span class="grow"></span>
+    <span class="live off" id="live"><i></i><span id="liveTxt"></span></span>
+    <button class="pill" id="zBtn">🏘️ <span data-i18n="zones"></span></button>
+    <button class="pill" id="fBtn">⚙️ <span data-i18n="filters"></span><span class="badge" id="fCount" hidden></span></button>
+  </div>
+  <div class="zonebar" id="zonebar" hidden></div>
+
+  <section id="viewMap">
+    <div id="map"></div>
+    <div class="panel">
+      <h2>📣 <span data-i18n="recent"></span> <a id="seeAll" data-i18n="seeAll"></a></h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+  <section id="viewList" hidden><div class="list" id="list"></div><button class="btn alt more" id="more" hidden data-i18n="seeAll"></button></section>
+</main>
+<nav id="nav"></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+chrome('view');
+
+/* ---------- État ---------- */
+let all = [], mode = 'map', shown = 30, me = null, meMarker = null;
+const F = { cat:'', status:'', commune:'', quartier:'', mine:false, sort:'recent', q:'' };
+const fresh = new Set();
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const SELECT = 'id,category,description,latitude,longitude,commune,quartier,priority,status,photo_url,votes_count,created_at';
+
+function filtered(){
+  const mine = getMine(), q = norm(F.q);
+  let a = all.filter(r =>
+    (!F.cat || r.category === F.cat) && (!F.status || r.status === F.status) &&
+    (!F.commune || norm(r.commune) === norm(F.commune)) && (!F.quartier || norm(r.quartier) === norm(F.quartier)) &&
+    (!F.mine || mine.includes(r.id)) &&
+    (!q || norm([r.description, r.commune, r.quartier, t(r.category), t(r.status)].join(' ')).includes(q)));
+  if (F.sort === 'votes') a = a.slice().sort((x, y) => y.votes_count - x.votes_count || new Date(y.created_at) - new Date(x.created_at));
+  if (F.sort === 'near' && me) a = a.slice().sort((x, y) => km(me.lat, me.lng, x.latitude, x.longitude) - km(me.lat, me.lng, y.latitude, y.longitude));
+  return a;
+}
+
+/* ---------- Chargement + temps réel ---------- */
+async function load(){
+  const { data, error } = await sb.from('signalements').select(SELECT).order('created_at', { ascending:false }).limit(1000);
+  if (error) return toast(t('oops'));
+  all = data; render(); openFromHash();
+}
+let wasDown = false;
+function setLive(on){ $('live').classList.toggle('off', !on); $('liveTxt').textContent = on ? t('live') : t('offline'); }
+sb.channel('signalements-live')
+  .on('postgres_changes', { event:'*', schema:'public', table:'signalements' }, p => {
+    if (p.eventType === 'INSERT') {
+      const r = p.new; if (all.some(x => x.id === r.id)) return;
+      all.unshift(r); fresh.add(r.id); setTimeout(() => { fresh.delete(r.id); renderLists(); }, 3000);
+      if (!getMine().includes(r.id)) toast('🔔 ' + t('newOne', { c:t(r.category), z:zoneLabel(r) }));
+    } else if (p.eventType === 'UPDATE') {
+      const i = all.findIndex(x => x.id === p.new.id);
+      if (i >= 0) all[i] = { ...all[i], ...p.new }; else all.unshift(p.new);
+    } else if (p.eventType === 'DELETE') { all = all.filter(x => x.id !== p.old.id); }
+    render();
+  })
+  .subscribe(s => { setLive(s === 'SUBSCRIBED'); if (s === 'SUBSCRIBED' && wasDown) load(); if (s !== 'SUBSCRIBED') wasDown = true; });
+addEventListener('online', () => { flushQueue(load); load(); });
+setInterval(renderLists, 60000);
+
+/* ---------- Rendu ---------- */
+function card(r){
+  const p = safePhoto(r.photo_url), urgent = r.priority === 'urgent' || r.priority === 'critique';
+  const d = el('div', { className:'item' + (fresh.has(r.id) ? ' fresh' : '') });
+  d.append(p ? el('img', { src:p, loading:'lazy', alt:'' }) : el('div', { className:'ph', textContent:CAT[r.category]?.e || '❓' }));
+  d.append(el('div', { className:'body' },
+    el('div', { className:'title', textContent:(CAT[r.category]?.e || '') + ' ' + t(r.category) + (urgent ? ' 🔥' : '') }),
+    el('div', { className:'desc', textContent:r.description }),
+    el('div', { className:'meta', textContent:'📍 ' + zoneLabel(r) }),
+    el('div', { className:'meta', textContent:'🕒 ' + fmtAgo(r.created_at) })));
+  d.append(el('div', { className:'side' }, el('span', { className:'chip ' + r.status, textContent:t(r.status) }),
+    el('span', { className:'votes', textContent:r.votes_count ? '👍 ' + r.votes_count : '' })));
+  d.onclick = () => openDetail(r); return d;
+}
+function renderChips(){
+  const box = $('chips'), sx = box.scrollLeft; box.innerHTML = '';
+  setTimeout(() => box.scrollLeft = sx, 0);
+  const mk = (k, label) => { const b = el('button', { className:'pill' + (F.cat === k ? ' on' : ''), textContent:label }); b.onclick = () => { F.cat = k; render(); }; box.append(b); };
+  mk('', '🔎 ' + t('all')); CATS.forEach(([k, e]) => mk(k, e + ' ' + t(k)));
+}
+function renderZoneBar(){
+  const z = $('zonebar'); z.hidden = !(F.commune || F.quartier); if (z.hidden) return;
+  const rows = all.filter(r => (!F.commune || norm(r.commune) === norm(F.commune)) && (!F.quartier || norm(r.quartier) === norm(F.quartier)));
+  const d = rows.filter(r => r.status === 'résolu').length;
+  z.innerHTML = ''; z.append(el('span', { textContent:'📍' }),
+    el('div', {}, el('b', { textContent:[F.commune, F.quartier].filter(Boolean).join(' › ') }), el('div', { className:'meta', textContent:t('zoneStats', { n:rows.length, d }) })));
+  const x = el('button', { textContent:'✕' }); x.onclick = () => { F.commune = F.quartier = ''; render(); }; z.append(x);
+}
+function renderLists(){
+  const a = filtered(), rec = $('recent'); rec.innerHTML = '';
+  if (!a.length) rec.append(el('p', { className:'meta', textContent:t('empty') })); else a.slice(0, 3).forEach(r => rec.append(card(r)));
+  const box = $('list'); box.innerHTML = '';
+  if (!a.length) box.append(el('p', { className:'meta', textContent:t('empty') }));
+  a.slice(0, shown).forEach(r => box.append(card(r)));
+  $('more').hidden = a.length <= shown;
+}
+function render(){
+  renderChips(); renderZoneBar(); renderLists(); syncMarkers();
+  const n = (F.status ? 1 : 0) + (F.mine ? 1 : 0) + (F.sort !== 'recent' ? 1 : 0);
+  $('fCount').hidden = !n; $('fCount').textContent = n;
+}
+window.onLang = () => { render(); setLive(!$('live').classList.contains('off')); };
+$('more').onclick = () => { shown += 30; renderLists(); };
+$('q').oninput = e => { F.q = e.target.value; shown = 30; render(); };
+$('seeAll').onclick = () => setMode('list');
+$('mMap').onclick = () => setMode('map'); $('mList').onclick = () => setMode('list');
+function setMode(m){ mode = m; $('mMap').classList.toggle('on', m === 'map'); $('mList').classList.toggle('on', m === 'list'); $('viewMap').hidden = m !== 'map'; $('viewList').hidden = m !== 'list'; if (m === 'map') setTimeout(() => map.invalidateSize(), 50); }
+
+/* ---------- Carte ---------- */
+const map = L.map('map', { zoomControl:true }).setView([12.6392, -8.0029], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+const layer = L.layerGroup().addTo(map), markers = new Map();
+function syncMarkers(){
+  const a = filtered(), ids = new Set(a.map(r => r.id));
+  for (const [id, m] of markers) if (!ids.has(id)) { layer.removeLayer(m); markers.delete(id); }
+  a.forEach(r => {
+    const icon = L.divIcon({ html:pinHtml(r), className:'', iconSize:[38, 46], iconAnchor:[19, 44] });
+    let m = markers.get(r.id);
+    if (m) { m.setIcon(icon); m._r = r; }
+    else { m = L.marker([r.latitude, r.longitude], { icon }).addTo(layer); m._r = r; m.on('click', () => openDetail(m._r)); markers.set(r.id, m); }
+  });
+}
+let fitted = false;
+function fitAll(){ const a = filtered(); if (!a.length) return; map.fitBounds(L.latLngBounds(a.map(r => [r.latitude, r.longitude])).pad(.2), { maxZoom:16 }); }
+function locate(){
+  if (!navigator.geolocation) return toast(t('gpsBad'));
+  navigator.geolocation.getCurrentPosition(p => {
+    me = { lat:p.coords.latitude, lng:p.coords.longitude };
+    if (meMarker) meMarker.setLatLng([me.lat, me.lng]); else meMarker = L.marker([me.lat, me.lng], { icon:L.divIcon({ html:'<div class="me-dot"></div>', className:'', iconSize:[18, 18] }), interactive:false }).addTo(map);
+    map.flyTo([me.lat, me.lng], 15); toast('📍 ' + t('located')); if (F.sort === 'near') render();
+  }, () => toast(t('gpsBad')), { enableHighAccuracy:true, timeout:15000 });
+}
+$('locBtn').onclick = () => { setMode('map'); locate(); };
+if (navigator.permissions) navigator.permissions.query({ name:'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
+
+/* ---------- Fiche d'un signalement ---------- */
+function openDetail(r){
+  sheet((s, close) => {
+    s.append(el('h3', { textContent:(CAT[r.category]?.e || '') + ' ' + t(r.category) }));
+    const p = safePhoto(r.photo_url); if (p) s.append(el('img', { className:'photo-big', src:p, alt:'' }));
+    s.append(el('div', {}, el('span', { className:'chip ' + r.status, textContent:t(r.status) }), r.priority === 'urgent' ? el('span', { className:'chip nouveau', style:'margin-left:6px', textContent:'🔥 ' + t('urgentWord') }) : ''));
+    s.append(el('p', { textContent:r.description, style:'overflow-wrap:anywhere' }), el('div', { className:'meta', textContent:'📍 ' + zoneLabel(r) + ' · 🕒 ' + fmtAgo(r.created_at) }));
+    const vb = el('button', { className:'btn', style:'margin-top:12px', textContent:t('me2') + ' (' + r.votes_count + ')' });
+    vb.onclick = async () => {
+      const { error } = await sb.from('signalement_votes').insert({ signalement_id:r.id, device_id:deviceId });
+      if (error) return toast(error.code === '23505' ? t('already') : t('oops'));
+      r.votes_count++; vb.textContent = t('me2') + ' (' + r.votes_count + ')'; toast(t('voted'));
+    };
+    s.append(vb);
+    const tl = el('div', { className:'tl' }); s.append(el('h4', { textContent:t('history'), style:'margin:14px 0 6px' }), tl);
+    tl.append(el('div', { textContent:fmtAgo(r.created_at) + ' · ' + t('created') }));
+    sb.from('signalement_events').select('new_status,created_at').eq('signalement_id', r.id).order('created_at').then(({ data }) => (data || []).forEach(e => tl.append(el('div', { textContent:fmtAgo(e.created_at) + ' · ' + t(e.new_status) }))));
+    const act = el('div', { className:'actions' });
+    act.append(el('button', { className:'btn alt sm', textContent:'💬 ' + t('share'), onclick:() => shareWhatsApp(r) }),
+      el('a', { className:'btn alt sm', textContent:'🧭 ' + t('itinerary'), target:'_blank', rel:'noopener', href:`https://www.google.com/maps/dir/?api=1&destination=${r.latitude},${r.longitude}` }),
+      el('button', { className:'btn alt sm', textContent:'🗺️ ' + t('map'), onclick:() => { close(); setMode('map'); map.flyTo([r.latitude, r.longitude], 17); } }),
+      el('button', { className:'btn alt sm', style:'color:var(--red);border-color:var(--red)', textContent:'🚩 ' + t('abuse'), onclick:() => { close(); openAbuse(r); } }));
+    s.append(act);
+    history.replaceState(null, '', '#s=' + r.id);
+  });
+}
+function openAbuse(r){
+  sheet((s, close) => {
+    s.append(el('h3', { textContent:t('abuse') }), el('p', { textContent:t('abuseWhy') }));
+    const sel = el('select'); [['faux','abuseFake'],['doublon','abuseDup'],['inapproprie','abuseBad'],['autre','abuseOther']].forEach(([v, k]) => sel.append(el('option', { value:v, textContent:t(k) })));
+    const go = el('button', { className:'btn red', style:'margin-top:12px', textContent:t('abuse') });
+    go.onclick = async () => { await sb.from('abus').insert({ signalement_id:r.id, device_id:deviceId, motif:sel.value }); toast(t('abuseSent')); close(); };
+    s.append(sel, go);
+  });
+}
+function openFromHash(){
+  const m = /^#s=([0-9a-f-]{36})$/.exec(location.hash); if (!m) return;
+  const r = all.find(x => x.id === m[1]);
+  if (r) { map.setView([r.latitude, r.longitude], 17); openDetail(r); }
+  else sb.from('signalements').select(SELECT).eq('id', m[1]).maybeSingle().then(({ data }) => { if (data) { all.unshift(data); render(); map.setView([data.latitude, data.longitude], 17); openDetail(data); } });
+}
+
+/* ---------- Filtres et zones ---------- */
+$('fBtn').onclick = () => sheet((s, close) => {
+  s.append(el('h3', { textContent:t('filters') }));
+  const group = (title, items, get, set) => {
+    s.append(el('h4', { textContent:title, style:'margin:12px 0 6px' }));
+    const row = el('div', { style:'display:flex;gap:8px;flex-wrap:wrap' });
+    items.forEach(([v, label]) => { const b = el('button', { className:'pill' + (get() === v ? ' on' : ''), textContent:label });
+      b.onclick = () => { set(v); row.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; row.append(b); });
+    s.append(row);
+  };
+  group(t('status'), [['', t('all')], ['nouveau', t('nouveau')], ['en_cours', t('en_cours')], ['résolu', t('résolu')]], () => F.status, v => F.status = v);
+  group(t('sort'), [['recent', t('sortRecent')], ['votes', t('sortVotes')], ['near', t('sortNear')]], () => F.sort, v => { F.sort = v; if (v === 'near' && !me) locate(); });
+  group('', [[false, t('all')], [true, '⭐ ' + t('mine')]], () => F.mine, v => F.mine = v);
+  const ok = el('button', { className:'btn', style:'margin-top:16px', textContent:t('apply') }); ok.onclick = () => { shown = 30; render(); close(); };
+  const rs = el('button', { className:'btn alt', style:'margin-top:8px', textContent:t('reset') }); rs.onclick = () => { Object.assign(F, { status:'', mine:false, sort:'recent' }); render(); close(); };
+  s.append(ok, rs);
+});
+$('zBtn').onclick = async () => {
+  const zones = await loadZones(), by = new Map();
+  zones.forEach(z => { const k = norm(z.commune); if (!by.has(k)) by.set(k, { name:z.commune, total:0, n:0, e:0, r:0, qs:[] });
+    const c = by.get(k); c.total += +z.total; c.n += +z.nouveau; c.e += +z.en_cours; c.r += +z.resolu; if (z.quartier) c.qs.push(z); });
+  sheet((s, close) => {
+    s.append(el('h3', { textContent:t('byCommune') }));
+    if (!by.size) s.append(el('p', { className:'meta', textContent:t('empty') }));
+    [...by.values()].sort((a, b) => b.total - a.total).forEach(c => {
+      const card = el('div', { className:'zone-card' }), h = el('div', { className:'h' }, el('span', { textContent:'🏘️' }), el('b', { textContent:c.name }), el('span', { className:'meta', textContent:c.total + ' ' + t('reports') }));
+      h.onclick = () => { F.commune = c.name; F.quartier = ''; render(); fitAll(); close(); };
+      const pc = x => (c.total ? x / c.total * 100 : 0) + '%';
+      const bar = el('div', { className:'bar' }, el('i', { style:`width:${pc(c.n)};background:var(--st-nouveau)` }), el('i', { style:`width:${pc(c.e)};background:var(--st-en_cours)` }), el('i', { style:`width:${pc(c.r)};background:var(--st-resolu)` }));
+      card.append(h, bar, el('div', { className:'meta', textContent:`${c.r} ${t('done')} · ${c.n + c.e} ${t('open')}` }));
+      if (c.qs.length) { const q = el('div', { className:'qs', style:'margin-top:8px' });
+        c.qs.sort((a, b) => b.total - a.total).forEach(z => { const b = el('button', { textContent:z.quartier + ' (' + z.total + ')' }); b.onclick = () => { F.commune = c.name; F.quartier = z.quartier; render(); fitAll(); close(); }; q.append(b); }); card.append(q); }
+      s.append(card);
+    });
+  });
+};
+addEventListener('hashchange', openFromHash);
+
+/* ---------- Démarrage ---------- */
+setLive(false); render(); load(); flushQueue(load);
+</script>
+</body>
+</html>
