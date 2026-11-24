@@ -1,4 +1,4 @@
-name: Deploy Sahel Sense to GitHub Pages
+name: Deploy Jamana Lakana to GitHub Pages
 
 on:
   push:
