@@ -67,13 +67,66 @@ main{width:100%;min-width:0;max-width:600px;padding-left:14px;padding-right:14px
 }
 
 .done-ref{margin:14px auto;padding:12px;max-width:520px;background:#e7f3ec;border:1px solid #cfe2d5;border-radius:12px;color:#0b5129;font-size:12px;overflow-wrap:anywhere}.done-ref b{display:block;margin-top:5px;font-size:13px;letter-spacing:.2px}
+
+/* --- Formulaire citoyen : expérience cohérente avec le centre national --- */
+body{background:#f3f6f3}
+#top.top{background:linear-gradient(110deg,#082f26,#0d4938 72%,#1b6249);color:#fff;box-shadow:0 5px 22px #082f2622}
+#top .brand b{color:#fff}#top .brand b i{color:#e2c477}#top .brand small{color:#d4e3da}
+#top .lang{background:#ffffff18}#top .lang button{color:#e6eee9}#top .lang button.on{background:#e2c477;color:#17392d}
+#top .stripe{height:3px;margin-top:9px;background:linear-gradient(90deg,#14B53A 33.3%,#FCD116 33.3% 66.6%,#CE1126 66.6%)}
+main{max-width:720px;padding:14px 14px calc(150px + env(safe-area-inset-bottom))}
+#form{display:flex;flex-direction:column;gap:0}
+.report-hero{position:relative;overflow:hidden;margin:-14px -14px 18px;padding:23px 18px 20px;background:radial-gradient(circle at 92% 0%,#1c7257 0,transparent 38%),linear-gradient(135deg,#082f26,#0d4938 72%,#123f32);color:#fff}
+.report-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff15;border-radius:50%;right:-85px;bottom:-135px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+.report-kicker{font-size:9px;font-weight:850;letter-spacing:1.25px;color:#e2c477;display:flex;align-items:center;gap:8px}
+.report-kicker span{width:7px;height:7px;border-radius:50%;background:#59d58b;box-shadow:0 0 0 4px #59d58b22}
+.report-hero h1{font-size:clamp(25px,6vw,32px);letter-spacing:-1px;line-height:1.08;margin:13px 0 6px;color:#fff}
+.report-hero .sub{font-size:13px;line-height:1.5;color:#d7e5dc;margin:0;max-width:500px}
+.report-assurance{position:relative;z-index:1;margin-top:15px;padding:9px 11px;border:1px solid #ffffff28;background:#ffffff0c;border-radius:10px;font-size:10px;color:#e7eee9}
+.report-assurance span{color:#7fe0a4;margin-right:5px}
+#pendingBox:empty{display:none}
+#form>h2{margin:17px 0 9px;font-size:14px;font-weight:850;letter-spacing:-.1px;color:#17392d;gap:9px}
+#form>h2 .n{width:25px;height:25px;border-radius:9px;background:#e2c477;color:#17392d;font-size:12px;box-shadow:0 2px 7px #b38c3822}
+.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cat{min-height:94px;padding:12px 5px 10px;border:1px solid #e1e9e2;border-radius:16px;background:#fff;box-shadow:0 4px 13px #153d2808;font-size:11.5px;transition:transform .15s,border-color .15s,background .15s}
+.cat:active{transform:scale(.97)}
+.cat .ic{width:40px;height:40px;border-radius:13px;background:#eef4ef}
+.cat.on{border:1.5px solid #176b49;background:#edf6ef;box-shadow:0 0 0 3px #176b4912}
+.cat.on .ic{background:#fff}
+.card{border:1px solid #e2eae3;border-radius:17px;padding:13px;background:#fff;box-shadow:0 6px 20px #153d2809}
+.photos{min-height:94px;display:flex;align-items:center}
+.photos .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%;flex:1 1 100%}
+.photos .btn{border-radius:11px;min-height:42px}
+#preview{width:100%;max-height:230px;object-fit:cover;border-radius:13px;margin-bottom:10px}
+#pmap{height:245px;border-radius:13px;overflow:hidden;background:#e9efe9}
+.gps{margin-top:9px;border-radius:10px;padding:9px 10px;font-size:11px}
+#gpsBtn{margin-top:3px;border-color:#cbdacf;background:#f7faf7;color:#17583b}
+.two{gap:10px}.two label{display:block;min-width:0}.two label small{display:block;font-size:10px;font-weight:800;letter-spacing:.4px;color:#63766a;margin:0 0 5px}
+.two input{min-width:0;border-radius:11px;background:#fbfcfb}
+#phrases{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.phrases button{border:1px solid #dce8de;background:#f4f8f4;border-radius:18px;padding:7px 10px;color:#245a3f;font-size:11px}
+#desc{min-height:112px;border-radius:12px;background:#fbfcfb}
+.urgent{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #f0d9b5;border-radius:15px;background:#fff8eb;color:#63451d}
+.urgent .meta{color:#8b7048;font-size:11px}
+.urgent input{accent-color:#c17b24;width:19px;height:19px}
+.sendbar{background:#ffffffed;border-top:1px solid #e1e9e2;box-shadow:0 -7px 24px #173d2810;padding:11px 14px calc(11px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+.sendbar .btn{max-width:690px;margin:auto;border-radius:14px;min-height:50px;background:linear-gradient(100deg,#0c5138,#16734a);box-shadow:0 5px 15px #0b51292b;font-size:15px}
+.nav{box-shadow:0 -2px 12px #102d1c0a}
+.done{padding:25px 18px;background:#fff;border:1px solid #e2eae3;border-radius:20px;box-shadow:0 8px 24px #153d280a;text-align:center}
+.done .big{margin:auto}
+.done h1{font-size:24px;color:#17392d}
+.done .btn{margin-top:10px;border-radius:13px}
+.done-ref{background:#edf6ef;border-color:#d4e7d8;border-radius:13px}
+@media(min-width:700px){main{padding-top:20px}.report-hero{border-radius:20px;margin:0 0 18px;padding:26px 24px}.cats{grid-template-columns:repeat(4,minmax(0,1fr))}#pmap{height:290px}}
+@media(max-width:380px){.cats{gap:6px}.cat{min-height:86px;padding:9px 3px;font-size:10.5px}.cat .ic{width:35px;height:35px}#pmap{height:215px}.report-hero{padding:20px 14px 17px}}
+
 </style>
 </head>
 <body>
 <header id="top" class="top"></header>
 <main>
 <div id="form">
-  <h1 data-i18n="reportTitle"></h1><p class="sub" data-i18n="reportSub"></p>
+  <div class="report-hero"><div class="report-kicker"><span></span> ESPACE CITOYEN · MALI</div><h1 data-i18n="reportTitle"></h1><p class="sub" data-i18n="reportSub"></p><div class="report-assurance"><span>●</span> Votre signalement est transmis pour vérification</div></div>
   <div id="pendingBox"></div>
 
   <h2><span class="n">1</span><span data-i18n="s1x"></span></h2>
