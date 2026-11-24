@@ -49,7 +49,7 @@ function withIcon(tag, n, text, props = {}, s = 18){ return el(tag, props, ico(n
 const FR = {
   tag: 'La voix des quartiers, l’action collective', navView: 'Signalements', navReport: 'Signaler', navInfo: 'Infos',
   search: 'Rechercher un signalement…', all: 'Tous', filters: 'Filtres', zones: 'Communes', mine: 'Mes signalements', nearMe: 'Près de moi',
-  map: 'Carte', list: 'Liste', recent: 'Signalements récents', seeAll: 'Voir tout', empty: 'Aucun signalement ici pour le moment.',
+  map: 'Carte', list: 'Les signalements', recent: 'Signalements récents', seeAll: 'Voir tout', empty: 'Aucun signalement ici pour le moment.',
   live: 'En direct', offline: 'Hors ligne', newOne: 'Nouveau : {c} – {z}',
   nouveau: 'Nouveau', en_cours: 'En cours', résolu: 'Résolu', urgentWord: 'Urgent',
   Eau: 'Eau', Forage: 'Forage', Routes: 'Route', 'Électricité': 'Électricité', 'Éclairage': 'Éclairage', 'Déchets': 'Déchets', Inondations: 'Inondation', Environnement: 'Environnement', Autre: 'Autre',
