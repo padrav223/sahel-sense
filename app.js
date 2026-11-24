@@ -155,7 +155,8 @@ function sheet(build){
 }
 function openInfo(){
   sheet(s => { s.append(el('h3', { textContent:t('infoTitle') }));
-    ['info1','info2','info3','info4','install'].forEach(k => s.append(el('p', { textContent:t(k) })));\n    s.append(el('a', { className:'btn alt sm', href:'pilotage.html', textContent:'Accéder à l’espace institutionnel', style:'display:inline-flex;text-decoration:none;margin-top:8px' })); });
+    ['info1','info2','info3','info4','install'].forEach(k => s.append(el('p', { textContent:t(k) })));
+    s.append(el('a', { className:'btn alt sm', href:'pilotage.html', textContent:'Accéder à l’espace institutionnel', style:'display:inline-flex;text-decoration:none;margin-top:8px' })); });
 }
 
 /* ---------- Photo : redimensionne et retire les données EXIF ---------- */
