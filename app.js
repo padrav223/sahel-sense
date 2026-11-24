@@ -47,7 +47,7 @@ function withIcon(tag, n, text, props = {}, s = 18){ return el(tag, props, ico(n
 
 /* ---------- Langues (le bambara est partiel : à faire relire / compléter par un locuteur) ---------- */
 const FR = {
-  tag: 'Ensemble pour un Mali plus propre', navView: 'Signalements', navReport: 'Signaler', navInfo: 'Infos',
+  tag: 'La voix des quartiers, l’action collective', navView: 'Signalements', navReport: 'Signaler', navInfo: 'Infos',
   search: 'Rechercher un signalement…', all: 'Tous', filters: 'Filtres', zones: 'Communes', mine: 'Mes signalements', nearMe: 'Près de moi',
   map: 'Carte', list: 'Liste', recent: 'Signalements récents', seeAll: 'Voir tout', empty: 'Aucun signalement ici pour le moment.',
   live: 'En direct', offline: 'Hors ligne', newOne: 'Nouveau : {c} – {z}',
@@ -79,14 +79,14 @@ const FR = {
   phrases_Inondations: ['Rue inondée', 'Eau qui monte dans les maisons'],
   phrases_Environnement: ['Arbre tombé', 'Fumée ou pollution', 'Érosion'],
   phrases_Autre: [],
-  infoTitle: 'À propos de Sahel Sense',
-  info1: 'Sahel Sense est une plateforme citoyenne gratuite : signalez un problème (eau, forage, route, électricité, déchets…) avec une photo et votre position. Les habitants peuvent suivre les signalements de leur commune et de leur quartier.',
+  infoTitle: 'À propos de Jamana Lakana',
+  info1: 'Jamana Lakana est une plateforme citoyenne gratuite : signalez un problème (eau, forage, route, électricité, déchets…) avec une photo et votre position. Les habitants peuvent suivre les signalements de leur commune et de leur quartier.',
   info2: 'Aucun compte n’est demandé et votre nom n’est jamais publié. Évitez de photographier des visages.',
   info3: 'Pas de réseau ? Votre signalement est gardé sur le téléphone et envoyé plus tard.',
   info4: 'En cas d’urgence vitale, appelez les secours (police 17, pompiers 18, SAMU 15).',
   install: 'Astuce : ajoutez l’application à votre écran d’accueil depuis le menu du navigateur.'
 };
-const BM = { tag: 'I la dugu, i la kan', Eau: 'Ji', Routes: 'Sira', 'Électricité': 'Kuran', 'Éclairage': 'Yeelen', 'Déchets': 'Nɔgɔ' };
+const BM = { tag: 'Jamana Lakana', Eau: 'Ji', Routes: 'Sira', 'Électricité': 'Kuran', 'Éclairage': 'Yeelen', 'Déchets': 'Nɔgɔ' };
 let lang = localStorage.getItem('lang') || 'fr';
 const t = (k, v) => { let s = (lang === 'bm' && BM[k]) || FR[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
 function applyI18n(root = document){
@@ -136,7 +136,7 @@ function pinHtml(r){
 /* ---------- En-tête + navigation ---------- */
 const LOGO = `<svg class="logo" viewBox="0 0 60 72"><defs><clipPath id="pc"><path d="M30 3C15.5 3 5 13.5 5 27c0 18 25 42 25 42s25-24 25-42C55 13.5 44.5 3 30 3z"/></clipPath></defs><g clip-path="url(#pc)"><rect x="0" width="20" height="72" fill="#14B53A"/><rect x="20" width="20" height="72" fill="#FCD116"/><rect x="40" width="20" height="72" fill="#CE1126"/></g><circle cx="30" cy="27" r="15" fill="#fff"/><path d="M30 14c-6 8-9 12-9 17a9 9 0 0018 0c0-5-3-9-9-17z" fill="#12703A"/></svg>`;
 function chrome(active){
-  $('top').innerHTML = `<div class="row">${LOGO}<div class="brand"><b>Sahel <i>Sense</i></b><small data-i18n="tag"></small></div>
+  $('top').innerHTML = `<div class="row">${LOGO}<div class="brand"><b>Sahel <i>Sense</i></b></span><small data-i18n="tag"></small></div>
     <div class="lang"><button data-l="fr">FR</button><button data-l="bm">BM</button></div></div><div class="stripe"></div>`;
   $('top').querySelectorAll('.lang button').forEach(b => { b.onclick = () => setLang(b.dataset.l); b.classList.toggle('on', b.dataset.l === lang); });
   $('nav').className = 'nav';
