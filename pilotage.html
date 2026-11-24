@@ -119,7 +119,6 @@ let currentUser = null, staffProfile = null, records = [], installPrompt = null,
 const STATUS = {nouveau:'Nouveau',en_cours:'En cours','résolu':'Résolu'};
 const STAGE = {received:'Reçu',verified:'Vérifié',transmitted:'Transmis',in_progress:'En intervention',resolved:'Résolu'};
 async function loadStaff(){if(!['admin','superviseur'].includes(staffProfile?.role)){staffOptions=[];return;}const {data,error}=await sb.from('staff').select('user_id,full_name,organisation,commune,role').eq('active',true).order('full_name');if(error){console.warn('Liste du personnel indisponible',error);staffOptions=[];return;}staffOptions=data||[];}
-const STAGE = {received:'Reçu',verified:'Vérifié',transmitted:'Transmis',in_progress:'En cours',resolved:'Résolu'};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateLabel = value => new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 const roleLabel = role => ({admin:'Administrateur',superviseur:'Superviseur',agent:'Agent de suivi'}[role] || 'Personnel');
@@ -163,16 +162,17 @@ async function assignReport(id,userId,control){
 }
 async function addFollowup(id,button){
  const note=prompt('Note de suivi (obligatoire) :');if(note===null)return;if(note.trim().length<3)return alert('Ajoutez une note de trois caractères minimum.');
- const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.style.display='none';document.body.append(picker);
- picker.onchange=async()=>{try{
-   const file=picker.files?.[0];if(file&&(file.size>1048576||!['image/jpeg','image/png','image/webp'].includes(file.type)))throw new Error('La preuve doit être une image JPG, PNG ou WebP de 1 Mo maximum.');
+ const save=async file=>{try{
+   if(file&&(file.size>1048576||!['image/jpeg','image/png','image/webp'].includes(file.type)))throw new Error('La preuve doit être une image JPG, PNG ou WebP de 1 Mo maximum.');
    button.disabled=true;let proof=null;
    if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path='evidence/'+id+'/'+crypto.randomUUID()+'.'+ext;const {error:upError}=await sb.storage.from('photos').upload(path,file,{contentType:file.type,upsert:false});if(upError)throw upError;proof=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;}
    const r=records.find(x=>x.id===id);
    const {error}=await sb.from('signalement_events').insert({signalement_id:id,old_status:r?.status||'nouveau',new_status:r?.status||'nouveau',changed_by:currentUser.id,event_type:'note',note:note.trim(),proof_photo_url:proof});
    if(error)throw error;alert('Suivi ajouté au dossier.');await loadRecords();
- }catch(e){alert('Impossible d’ajouter le suivi : '+e.message);}finally{button.disabled=false;picker.remove();}};
- picker.click();
+ }catch(e){alert('Impossible d’ajouter le suivi : '+e.message);}finally{button.disabled=false;}};
+ if(!confirm('Souhaitez-vous joindre une photo de preuve ?'))return save(null);
+ const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.style.display='none';document.body.append(picker);
+ picker.onchange=()=>{const file=picker.files?.[0];picker.remove();if(file)save(file);};picker.click();
 }
 async function moderateReport(id,hide,button){if(staffProfile?.role!=='admin')return alert('Action réservée à l’administrateur.');if(!records.some(r=>r.id===id))return;const reason=prompt(hide?'Motif de suppression (obligatoire) :':'Motif de restauration (obligatoire) :');if(reason===null)return;if(reason.trim().length<3)return alert('Veuillez saisir un motif d’au moins 3 caractères.');if(!confirm(hide?'Ce signalement sera retiré de l’espace public et placé dans la corbeille. Il restera récupérable. Continuer ?':'Ce signalement sera de nouveau visible par les citoyens. Continuer ?'))return;button.disabled=true;const {data,error}=await sb.rpc('moderate_signalement',{p_signalement_id:id,p_hide:hide,p_reason:reason.trim()});if(error||!data?.success){button.disabled=false;return alert('Opération refusée : '+(error?.message||'réponse invalide.'));}await loadRecords();alert(hide?'Signalement supprimé de l’espace public et conservé dans la corbeille.':'Signalement restauré et de nouveau visible.');}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();setBusy(true);$('loginNotice').classList.add('hidden');try{await authenticate($('email').value.trim(),$('password').value);await openApp();}catch(error){showNotice(error.message||'Connexion impossible. Vérifiez vos identifiants.',true);}finally{setBusy(false);}});
