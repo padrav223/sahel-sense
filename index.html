@@ -184,8 +184,9 @@ function filtered(){
 async function load(){
   const { data, error } = await sb.from('signalements').select(SELECT).order('created_at', { ascending:false }).limit(1000);
   if (error) return toast(t('oops'));
-  all = data || []; render(); openFromHash();
+  all = data || []; render();
   if (all.length > 1) fitNationalData();
+  openFromHash();
 }
 let wasDown = false;
 function setLive(on){ $('live').classList.toggle('off', !on); $('liveTxt').textContent = on ? t('live') : t('offline'); }
