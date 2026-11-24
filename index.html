@@ -121,21 +121,19 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 @media(max-width:380px){.command-head{padding:18px 13px 14px}.stats-grid{gap:5px}.stat-card{padding:8px 6px}.stat-card strong{font-size:21px}.stat-label{font-size:7.3px}.stat-card small{font-size:7.4px}.map-heading{padding-left:13px;padding-right:13px}.map-heading h2{font-size:16px}.map-legend{font-size:8px}}
 
     .platform-note{margin:10px 0 0;color:rgba(255,255,255,.72);font-size:12px;line-height:1.5;max-width:760px}
+
+/* En-tête compact : priorité immédiate à la carte et aux signalements */
+.compact-head{padding-top:12px!important;padding-bottom:8px!important;min-height:0!important}
+.compact-head .command-title{margin:0!important}
 </style>
 </head>
 <body>
 <header id="top" class="top"></header>
 <main>
-  <section class="command-head">
-    <div class="command-kicker"><span class="command-pulse"></span> PLATEFORME CITOYENNE INDÉPENDANTE <span class="command-date">MALI</span></div>
+  <section class="command-head compact-head">
     <div class="command-title">Les préoccupations locales, <em>rendues visibles.</em></div>
-    <div class="command-sub">Consultez les signalements partagés par les citoyens et suivez leur évolution.</div>
-    <p class="platform-note">Jamana Lakana est une initiative citoyenne indépendante. Elle ne représente aucune administration ni autorité publique et ne constitue pas un service officiel.</p>
-    <div class="stats-grid">
-      <article class="stat-card stat-total"><span class="stat-label">SIGNALEMENTS</span><strong id="dashTotal">—</strong><small>sur la plateforme</small></article>
-      <article class="stat-card"><span class="stat-label">À TRAITER</span><strong id="dashOpen">—</strong><small>signalements en cours</small></article>
-      <article class="stat-card"><span class="stat-label">RÉSOLUS</span><strong id="dashResolved">—</strong><small>signalements marqués résolus</small></article>
-      <article class="stat-card stat-alert"><span class="stat-label">PRIORITAIRES</span><strong id="dashUrgent">—</strong><small>signalements prioritaires</small></article>
+    <div class="stats-grid" hidden>
+      <strong id="dashTotal">—</strong><strong id="dashOpen">—</strong><strong id="dashResolved">—</strong><strong id="dashUrgent">—</strong>
     </div>
   </section>
   <div class="map-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Carte des signalements partagés</h2></div><span class="map-live"><i></i> Flux citoyen</span></div>
