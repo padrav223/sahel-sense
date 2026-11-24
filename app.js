@@ -156,7 +156,9 @@ function sheet(build){
 function openInfo(){
   sheet(s => { s.append(el('h3', { textContent:t('infoTitle') }));
     ['info1','info2','info3','info4','install'].forEach(k => s.append(el('p', { textContent:t(k) })));
-    s.append(el('a', { className:'btn alt sm', href:'pilotage.html', textContent:'Accéder à l’espace institutionnel', style:'display:inline-flex;text-decoration:none;margin-top:8px' })); });
+    s.append(el('p', { textContent:'Une innovation de Impact Digital Academy (IDA).' }));
+    s.append(el('p', { textContent:'Pour nous contacter ou travailler sur le projet : +223 90 90 87 67.' }));
+    s.append(el('a', { className:'btn alt sm', href:'https://wa.me/22390908767', target:'_blank', rel:'noopener', textContent:'Contacter IDA sur WhatsApp', style:'display:inline-flex;text-decoration:none;margin-top:8px' })); });
 }
 
 /* ---------- Photo : redimensionne et retire les données EXIF ---------- */
