@@ -144,7 +144,7 @@ async function changeStatus(id,status,control){const old=records.find(r=>r.id===
 
 async function changeStage(id,stage,control){
  const r=records.find(x=>x.id===id);if(!r)return;const oldStage=r.workflow_stage,oldStatus=r.status;
- const nextStatus=stage==='resolved'?'résolu':stage==='in_progress'?'en_cours':oldStatus;
+ const nextStatus=stage==='resolved'?'résolu':stage==='in_progress'?'en_cours':stage==='received'?'nouveau':oldStatus;
  const {error}=await sb.from('signalements').update({workflow_stage:stage,status:nextStatus}).eq('id',id);
  if(error){control.value=oldStage;return alert('Étape non enregistrée : '+error.message);}
  const type=stage==='verified'?'verified':stage==='transmitted'?'transmitted':stage==='resolved'?'resolved':'status';
