@@ -1,6 +1,6 @@
 {
-  "appId": "ml.ida.sahelsense",
-  "appName": "Sahel Sense",
+  "appId": "ml.jamana.lakana",
+  "appName": "Jamana Lakana",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
