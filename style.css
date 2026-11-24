@@ -90,3 +90,38 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-o
 .leaflet-top.leaflet-left{top:6px;left:6px}
 
 @media (min-width:700px){body{font-size:15.5px}}
+
+/* ---------- Identité visuelle Jamana Lakana : édition 2026 ---------- */
+:root{
+ --green:#0d4938;--green-d:#082f26;--green-l:#e8f1eb;
+ --yellow:#d8b45d;--red:#c83c42;
+ --ink:#182720;--mute:#68766f;--line:#e2e9e3;--bg:#f3f6f2;--card:#fff;
+ --st-nouveau:#c84c4c;--st-en_cours:#b47b28;--st-resolu:#267b51;
+ --r:18px;--shadow:0 8px 24px rgba(15,48,35,.075);
+}
+body{background:var(--bg);letter-spacing:-.01em}
+.top{background:linear-gradient(115deg,#082f26 0%,#0d4938 68%,#17624a 100%);color:#fff;padding-top:calc(12px + env(safe-area-inset-top));box-shadow:0 5px 20px rgba(8,47,38,.18)}
+.top .row{gap:12px;min-height:48px}
+.logo{width:39px;height:47px;filter:drop-shadow(0 2px 5px #0003)}
+.brand b{font-size:21px;letter-spacing:-.7px;color:#fff}
+.brand b i{color:#e4c36f}
+.brand small{color:#d5e4dc;font-size:11.5px;letter-spacing:.01em}
+.lang{background:#ffffff18;border:1px solid #ffffff20}
+.lang button{color:#e3eee8}
+.lang button.on{background:#e0bd68;color:#17382c}
+.stripe{height:3px;margin:10px -14px 0;background:linear-gradient(90deg,#14a64a 0 33.33%,#f5d044 33.33% 66.66%,#d83c48 66.66%)}
+.nav{background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-top:1px solid #e3e9e4;box-shadow:0 -8px 28px rgba(13,49,36,.07)}
+.nav a{padding-top:9px;padding-bottom:8px;font-size:11px}
+.nav a.on{color:#0d4938}
+.nav a.cta .fab{background:linear-gradient(145deg,#d9b65e,#bd9844);color:#17392c;box-shadow:0 0 0 4px #fff,0 7px 18px #b08c3d55}
+.btn{background:linear-gradient(135deg,#125740,#0a3c2f);border-radius:13px;box-shadow:0 5px 13px rgba(13,73,56,.16)}
+.btn.alt{background:#fff;color:#0d4938;border-color:#b8cbbf;box-shadow:none}
+.pill{border-color:#e0e8e1;background:#fff}
+.pill.on{background:#0d4938;border-color:#0d4938}
+input:focus,textarea:focus,select:focus{outline:3px solid #d8b45d55;border-color:#0d4938}
+.item{border:1px solid #e8eee9;border-radius:17px;padding:12px;box-shadow:0 5px 17px rgba(15,48,35,.055);transition:transform .16s ease,box-shadow .16s ease}
+.item:active{transform:scale(.99)}
+.item img,.item .ph{border-radius:13px}
+.sheet{border-radius:25px 25px 0 0;box-shadow:0 -12px 40px #0b30231c}
+.toast{background:#103d30;border:1px solid #ffffff18}
+@media(min-width:700px){.top{padding-left:max(14px,calc((100vw - 760px)/2));padding-right:max(14px,calc((100vw - 760px)/2))}}
