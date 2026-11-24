@@ -47,6 +47,37 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;mar
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .actions .btn{width:100%}
 .sub{margin:0 0 6px;font-weight:700;font-size:14px}
+
+/* Mobile toolbar: keep every control inside the screen */
+@media (max-width: 420px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 14px 10px;
+    overflow: visible;
+  }
+  .toolbar .seg {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: stretch;
+  }
+  .toolbar .seg button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+  }
+  .toolbar > .pill {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
 </style>
 </head>
 <body>
