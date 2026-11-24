@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102c24">
-<title>Sahel Sense — Centre de pilotage</title>
+<meta name="theme-color" content="#0b382b">
+<title>Jamana Lakana — Administration</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,6 +32,37 @@
 .results-head{display:flex;justify-content:space-between;align-items:center;margin:10px 2px;color:var(--muted);font-size:12px}
 .cards{display:grid;gap:10px}.report{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;box-shadow:0 3px 12px #15342608}.report-main{min-width:0}.report-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}.category{font-size:11px;font-weight:800;color:var(--green);background:var(--lime);padding:4px 8px;border-radius:7px}.priority{font-size:10px;font-weight:800;color:#a63b37;background:#fff0ef;padding:4px 8px;border-radius:7px;text-transform:uppercase}.report h3{font-size:14px;margin:0 0 7px;line-height:1.4;overflow-wrap:anywhere}.report-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}.report-meta span{display:flex;align-items:center;gap:4px}.report-side{display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:142px}.status{font-size:11px;font-weight:800;border-radius:20px;padding:6px 10px;background:#edf3f9;color:#3977a8}.status.en_cours{background:#fff4df;color:#9b681e}.status.résolu{background:#e8f5ed;color:#16734a}.report-side select{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;font-size:11px;color:var(--ink)}
 .report-actions{display:flex;gap:7px;width:100%}.report-actions .btn{flex:1;padding:9px 10px;font-size:11px}.btn.danger{background:#fff0ef;color:#a23b36;border:1px solid #f2d0ce}.btn.restore{background:#e8f5ed;color:#16734a}.report.archived{opacity:.76;border-style:dashed}.archived-tag{font-size:10px;font-weight:800;color:#9b681e;background:#fff4df;padding:4px 8px;border-radius:7px}.install-btn{display:inline-flex}
+/* Jamana Lakana — direction artistique institutionnelle */
+:root{--ink:#182820;--muted:#718078;--green:#14543e;--green2:#0b382b;--lime:#eaf2eb;--gold:#d7b35d;--bg:#f2f5f1;--line:#e0e8e1;--shadow:0 12px 34px rgba(12,48,34,.075)}
+body{background:radial-gradient(ellipse at 88% 0%,#e7efe7 0,transparent 30%),var(--bg)}
+.login-wrap{background:radial-gradient(ellipse at 15% 8%,#d4e5d8 0,transparent 36%),linear-gradient(145deg,#edf3ed,#f7f8f5)}
+.login-card{border:1px solid #e1e9e1;border-radius:28px;padding:clamp(24px,5vw,36px);box-shadow:0 22px 70px rgba(10,48,33,.12)}
+.brand-mark{background:linear-gradient(145deg,#17634a,#082f26);border-radius:15px;box-shadow:0 7px 18px #0e503533}
+.brand b{font-size:18px;letter-spacing:.1px;color:#103c2e}
+.brand small{font-size:11px}
+.eyebrow{color:#a17d2d;letter-spacing:1.7px}
+.login-card h1{letter-spacing:-1.1px;font-size:clamp(26px,6vw,32px)}
+.btn{background:linear-gradient(135deg,#17634a,#0b382b);border-radius:13px;box-shadow:0 6px 16px #0b382b22}
+.btn.secondary{background:#eaf2eb;color:#14543e;box-shadow:none}
+.topbar{background:linear-gradient(105deg,#082f26,#0e4937 75%,#17634a);box-shadow:0 5px 20px #082f2626;border-bottom:2px solid #d7b35d}
+.topbrand .brand-mark{background:#ffffff18;border:1px solid #ffffff25;color:#e5c978}
+.topbrand b{letter-spacing:.5px}
+.topbrand small{color:#d5e5db}
+.layout{padding-top:34px}
+.eyebrow{font-weight:850}
+.welcome h1{letter-spacing:-1.2px}
+.kpi,.panel{border:1px solid #e3eae3;border-radius:20px;box-shadow:0 7px 22px rgba(17,49,35,.045)}
+.kpi{padding:20px}
+.kpi-icon{background:#edf3e9;color:#14543e;border:1px solid #e0e9dd}
+.kpi strong{color:#123d2e}
+.panel{padding:22px}
+.report{border:1px solid #e4ebe4;border-radius:17px;box-shadow:0 4px 14px rgba(15,48,35,.04)}
+.report .category{background:#eaf2eb;color:#14543e}
+.toolbar input:focus,.toolbar select:focus,.field input:focus{border-color:#b9974c;box-shadow:0 0 0 3px #d7b35d28}
+.btn.danger{background:#fff1ef;color:#a23b36;border-color:#f0d4d0;box-shadow:none}
+.btn.restore{background:#eaf3eb;color:#14543e;box-shadow:none}
+@media(max-width:600px){.login-card{padding:25px 21px}.topbar{height:68px}.layout{padding-top:22px}}
+
 .empty{padding:35px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #ccd8cf;border-radius:16px;font-size:13px}.footnote{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
 @media(max-width:600px){.topbar{height:64px;padding:0 14px}.who{display:none}.layout{padding:20px 12px 42px}.welcome{display:block}.welcome-actions{margin-top:14px}.kpi{padding:14px}.kpi strong{font-size:27px}.panel{padding:16px}.report{grid-template-columns:1fr}.report-side{align-items:stretch;min-width:0;display:grid;grid-template-columns:auto minmax(140px,1fr);align-items:center}.report-side .status{justify-self:start}.toolbar{gap:7px}.toolbar input{flex-basis:100%}.toolbar select{flex:1;min-width:0}.barrow{grid-template-columns:84px 1fr 28px}}
@@ -40,7 +71,7 @@
 <body>
 <section id="loginView" class="login-wrap">
   <div class="login-card">
-    <div class="brand"><div class="brand-mark">S</div><div><b>SAHEL SENSE</b><small>Plateforme de pilotage territorial</small></div></div>
+    <div class="brand"><div class="brand-mark">S</div><div><b>JAMANA LAKANA</b><small>Espace de pilotage citoyen</small></div></div>
     <div class="eyebrow">Espace institutionnel sécurisé</div>
     <h1>Le territoire, en temps réel.</h1>
     <p>Connectez-vous avec votre compte professionnel pour suivre les signalements et l'avancement des interventions.</p>
@@ -76,7 +107,7 @@
       <div class="results-head"><span id="resultLabel">Signalements</span><span>Tri : plus récents</span></div>
       <div id="reports" class="cards"><div class="empty">Chargement des signalements…</div></div>
     </section>
-    <p class="footnote">Sahel Sense · Données affichées selon les droits de votre compte. Les modifications sont enregistrées dans le registre central.</p>
+    <p class="footnote">Jamana Lakana · Données affichées selon les droits de votre compte. Les modifications sont enregistrées dans le registre central.</p>
   </main>
 </section>
 <script>
