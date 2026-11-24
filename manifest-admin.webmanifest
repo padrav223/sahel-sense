@@ -1,17 +1,27 @@
 {
   "id": "sahel-sense-admin",
-  "name": "Sahel Sense — Administration",
-  "short_name": "Sahel Admin",
-  "description": "Application sécurisée de pilotage et de modération des signalements.",
+  "name": "Jamana Lakana — Administration",
+  "short_name": "Jamana Admin",
+  "description": "Espace sécurisé de pilotage et de modération de Jamana Lakana.",
   "lang": "fr",
   "start_url": "pilotage.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3f6f3",
-  "theme_color": "#102c24",
+  "theme_color": "#0b382b",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
