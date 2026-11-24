@@ -12,4 +12,4 @@ for (const file of files) {
     checked += 1;
   }
 }
-console.log(\`Syntax OK: \${checked} scripts intégrés vérifiés.\`);
+console.log('Syntax OK: ' + checked + ' scripts intégrés vérifiés.');
