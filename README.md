@@ -1,6 +1,6 @@
-# Sahel Sense
+# Jamana Lakana
 
-Sahel Sense est une plateforme citoyenne de signalement et de suivi des problèmes de proximité au Mali.
+Jamana Lakana est une plateforme citoyenne de signalement et de suivi des problèmes de proximité au Mali.
 
 ## Modules
 - **Application citoyenne** — `index.html` : carte, liste, recherche, filtres, signalements en direct.
