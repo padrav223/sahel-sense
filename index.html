@@ -79,33 +79,78 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;mar
   }
 }
 .trackbar{margin:0 14px 12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.trackbar b{display:block;font-size:13px}.trackbar small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}.trackrow{display:flex;gap:7px;margin-top:8px}.trackrow input{min-width:0;flex:1;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:13px}.trackrow .btn{width:auto;flex:none;padding:8px 14px;font-size:13px}
+
+/* --- Centre national de veille : carte dominante et données vivantes --- */
+main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
+.command-head{padding:22px 18px 18px;background:radial-gradient(circle at 90% 0%,#1c7257 0,transparent 38%),linear-gradient(135deg,#082f26,#0d4938 70%,#123f32);color:#fff;position:relative;overflow:hidden}
+.command-head:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff12;border-radius:50%;right:-110px;bottom:-175px;box-shadow:0 0 0 25px #ffffff08,0 0 0 55px #ffffff06}
+.command-kicker{font-size:10px;letter-spacing:1.35px;font-weight:800;color:#d8c17b;display:flex;align-items:center;gap:7px}
+.command-pulse,.map-live i{width:7px;height:7px;border-radius:50%;background:#58d68d;box-shadow:0 0 0 4px #58d68d22;display:inline-block}
+.command-date{margin-left:auto;border:1px solid #ffffff35;border-radius:20px;padding:4px 8px;font-size:9px;color:#fff}
+.command-title{font-size:clamp(25px,7vw,36px);font-weight:850;letter-spacing:-1.5px;line-height:1.06;margin:14px 0 7px}
+.command-title em{font-style:normal;color:#e2c477}
+.command-sub{font-size:12.5px;color:#d3e2da;max-width:440px;line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:18px;position:relative;z-index:1}
+.stat-card{min-width:0;border:1px solid #ffffff1d;background:#ffffff0d;border-radius:12px;padding:10px 8px;backdrop-filter:blur(10px)}
+.stat-label{display:block;font-size:8px;font-weight:800;letter-spacing:.65px;color:#c6d9cf;white-space:nowrap}
+.stat-card strong{display:block;font-size:24px;line-height:1.15;margin:5px 0 2px;color:#fff;font-variant-numeric:tabular-nums}
+.stat-card small{font-size:8.5px;color:#b7cec2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-alert strong{color:#f0c56e}
+.map-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;padding:18px 16px 8px}
+.eyebrow{display:block;font-size:9px;font-weight:850;letter-spacing:1.15px;color:#9b7b38}
+.map-heading h2{margin:3px 0 0;font-size:18px;letter-spacing:-.45px;color:#17392d}
+.map-live{font-size:10px;color:#176442;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:7px;padding-bottom:4px}
+.searchrow{padding:8px 14px 10px}
+#map{height:clamp(390px,62vh,650px);margin:0;border-radius:0;box-shadow:none}
+.map-stage{position:relative;background:#e8eee9}
+.map-hud{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#ffffffed;border:1px solid #fff;border-radius:12px;box-shadow:0 5px 22px #122d201c;font-size:10px;color:#31473c;pointer-events:none}
+.map-hud b{font-size:13px;color:#0d4938}
+.map-legend{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700}
+.map-legend i{width:7px;height:7px;border-radius:50%;background:#c84c4c;display:inline-block}
+.map-legend i.amber{background:#b47b28}.map-legend i.green{background:#267b51}
+.panel{margin:0;border-radius:0;padding:16px 14px 8px;box-shadow:none;border-top:1px solid #e4ebe5}
+.panel .head{align-items:end}.panel .head h2{font-size:18px;margin-top:2px}
+.panel .head .live{margin-left:auto}
+.map-tools{background:#f3f6f2;border-top:1px solid #e1e9e2;padding-top:10px}
+.map-tools .scroll-x{padding-bottom:8px}
+.map-tools .toolbar{padding-bottom:12px}
+.trackbar{margin:14px;padding:14px;border-radius:16px;border-color:#dfe8e1}
+#viewList{padding-top:12px}
+@media(min-width:760px){main{max-width:1180px;margin:0 auto}.command-head{padding:28px 30px 22px;border-radius:0 0 22px 22px}.stats-grid{max-width:760px}.map-heading{padding-left:24px;padding-right:24px}.searchrow{max-width:760px}.map-stage{margin:0 16px;border-radius:18px;overflow:hidden}.map-hud{left:18px;right:18px;bottom:18px}.panel{padding:20px 24px}.map-tools{margin:0 16px;border-radius:0 0 18px 18px}}
+@media(max-width:380px){.command-head{padding:18px 13px 14px}.stats-grid{gap:5px}.stat-card{padding:8px 6px}.stat-card strong{font-size:21px}.stat-label{font-size:7.3px}.stat-card small{font-size:7.4px}.map-heading{padding-left:13px;padding-right:13px}.map-heading h2{font-size:16px}.map-legend{font-size:8px}}
+
 </style>
 </head>
 <body>
 <header id="top" class="top"></header>
 <main>
+  <section class="command-head">
+    <div class="command-kicker"><span class="command-pulse"></span> CENTRE NATIONAL DE VEILLE CITOYENNE <span class="command-date">MALI</span></div>
+    <div class="command-title">Le territoire, <em>en temps réel.</em></div>
+    <div class="command-sub">Visualisez les problèmes signalés, suivez leur traitement et faites remonter les urgences.</div>
+    <div class="stats-grid">
+      <article class="stat-card stat-total"><span class="stat-label">SIGNALEMENTS</span><strong id="dashTotal">—</strong><small>dans la base nationale</small></article>
+      <article class="stat-card"><span class="stat-label">À TRAITER</span><strong id="dashOpen">—</strong><small>dossiers ouverts</small></article>
+      <article class="stat-card"><span class="stat-label">RÉSOLUS</span><strong id="dashResolved">—</strong><small>problèmes clôturés</small></article>
+      <article class="stat-card stat-alert"><span class="stat-label">PRIORITAIRES</span><strong id="dashUrgent">—</strong><small>urgences à surveiller</small></article>
+    </div>
+  </section>
+  <div class="map-heading"><div><span class="eyebrow">OBSERVATOIRE DU TERRITOIRE</span><h2>Carte nationale des signalements</h2></div><span class="map-live"><i></i> Flux citoyen</span></div>
   <div class="searchrow">
     <div class="sbox"><span class="ic" id="sIc"></span><input type="search" id="q" data-ph="search" autocomplete="off"></div>
     <button class="round" id="locBtn" aria-label="Ma position"></button>
   </div>
-  <div class="scroll-x" id="chips"></div>
-  <div class="toolbar">
-    <div class="seg"><button id="mMap" class="on"></button><button id="mList"></button></div>
-    <button class="pill" id="zBtn"></button>
-    <button class="pill" id="fBtn"></button>
-  </div>
-  <div class="zonebar" id="zonebar" hidden></div>
-  <div class="trackbar" id="trackbar"><div><b>Suivre un signalement</b><small>Entrez la référence complète reçue après l’envoi.</small></div><div class="trackrow"><input id="trackCode" type="text" inputmode="text" autocomplete="off" placeholder="Référence du signalement"><button class="btn sm" id="trackBtn">Suivre</button></div></div>
-
-
   <section id="viewMap">
-    <div id="map"></div>
+    <div class="map-stage"><div id="map"></div><div class="map-hud"><span><b id="mapCount">0</b> points cartographiés</span><span class="map-legend"><i></i> Nouveau <i class="amber"></i> En cours <i class="green"></i> Résolu</span></div></div>
     <div class="panel">
-      <div class="head"><h2 data-i18n="recent"></h2><span class="live off" id="live"><i></i><span id="liveTxt"></span></span><a id="seeAll" data-i18n="seeAll"></a></div>
+      <div class="head"><div><span class="eyebrow">ACTIVITÉ DU TERRITOIRE</span><h2 data-i18n="recent"></h2></div><span class="live off" id="live"><i></i><span id="liveTxt"></span></span><a id="seeAll" data-i18n="seeAll"></a></div>
       <div id="recent"></div>
     </div>
   </section>
+  <div class="map-tools"><div class="scroll-x" id="chips"></div><div class="toolbar"><div class="seg"><button id="mMap" class="on"></button><button id="mList"></button></div><button class="pill" id="zBtn"></button><button class="pill" id="fBtn"></button></div></div>
+  <div class="zonebar" id="zonebar" hidden></div>
   <section id="viewList" hidden><div class="list" id="list"></div><button class="btn alt more" id="more" hidden data-i18n="seeAll"></button></section>
+  <div class="trackbar" id="trackbar"><div><b>Suivre un signalement</b><small>Retrouvez un dossier avec sa référence.</small></div><div class="trackrow"><input id="trackCode" type="text" inputmode="text" autocomplete="off" placeholder="Référence du signalement"><button class="btn sm" id="trackBtn">Suivre</button></div></div>
 </main>
 <nav id="nav"></nav>
 
@@ -139,7 +184,8 @@ function filtered(){
 async function load(){
   const { data, error } = await sb.from('signalements').select(SELECT).order('created_at', { ascending:false }).limit(1000);
   if (error) return toast(t('oops'));
-  all = data; render(); openFromHash();
+  all = data || []; render(); openFromHash();
+  if (all.length > 1) fitNationalData();
 }
 let wasDown = false;
 function setLive(on){ $('live').classList.toggle('off', !on); $('liveTxt').textContent = on ? t('live') : t('offline'); }
@@ -206,16 +252,31 @@ function renderLists(){
   a.slice(0, shown).forEach(r => box.append(card(r)));
   $('more').hidden = a.length <= shown;
 }
-function render(){ renderChips(); renderToolbar(); renderZoneBar(); renderLists(); syncMarkers(); }
+function render(){ renderChips(); renderToolbar(); renderZoneBar(); renderLists(); syncMarkers(); renderDashboard(); }
+function renderDashboard(){
+  const total=all.length, resolved=all.filter(r=>r.status==='résolu').length;
+  const urgent=all.filter(r=>(r.priority==='urgent'||r.priority==='critique')&&r.status!=='résolu').length;
+  const open=total-resolved;
+  $('dashTotal').textContent=total.toLocaleString('fr-FR');
+  $('dashOpen').textContent=open.toLocaleString('fr-FR');
+  $('dashResolved').textContent=resolved.toLocaleString('fr-FR');
+  $('dashUrgent').textContent=urgent.toLocaleString('fr-FR');
+  $('mapCount').textContent=filtered().length.toLocaleString('fr-FR');
+}
+function fitNationalData(){
+  const a=filtered(); if(a.length<2) return;
+  const bounds=L.latLngBounds(a.map(r=>[r.latitude,r.longitude]));
+  if(bounds.isValid()) map.fitBounds(bounds.pad(.24),{maxZoom:8});
+}
 window.onLang = () => { render(); setLive(!$('live').classList.contains('off')); };
 $('more').onclick = () => { shown += 30; renderLists(); };
 $('q').oninput = e => { F.q = e.target.value; shown = 30; render(); };
 $('seeAll').onclick = () => setMode('list');
 $('mMap').onclick = () => setMode('map'); $('mList').onclick = () => setMode('list');
-function setMode(m){ mode = m; $('mMap').classList.toggle('on', m === 'map'); $('mList').classList.toggle('on', m === 'list'); $('viewMap').hidden = m !== 'map'; $('viewList').hidden = m !== 'list'; if (m === 'map') setTimeout(() => map.invalidateSize(), 50); }
+function setMode(m){ mode = m; $('mMap').classList.toggle('on', m === 'map'); $('mList').classList.toggle('on', m === 'list'); $('viewMap').hidden = m !== 'map'; $('viewList').hidden = m !== 'list'; if (m === 'map') setTimeout(() => { map.invalidateSize(); renderDashboard(); }, 50); }
 
 /* ---------- Carte ---------- */
-const map = L.map('map', { zoomControl:true }).setView([12.6392, -8.0029], 12);
+const map = L.map('map', { zoomControl:true }).setView([17.0, -3.5], 5.4);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
 const layer = L.layerGroup().addTo(map), markers = new Map();
 function syncMarkers(){
@@ -228,7 +289,7 @@ function syncMarkers(){
     else { m = L.marker([r.latitude, r.longitude], { icon }).addTo(layer); m._r = r; m.on('click', () => openDetail(m._r)); markers.set(r.id, m); }
   });
 }
-function fitAll(){ const a = filtered(); if (!a.length) return; map.fitBounds(L.latLngBounds(a.map(r => [r.latitude, r.longitude])).pad(.2), { maxZoom:16 }); }
+function fitAll(){ const a = filtered(); if (!a.length) return; map.fitBounds(L.latLngBounds(a.map(r => [r.latitude, r.longitude])).pad(.2), { maxZoom:10 }); }
 function locate(){
   if (!navigator.geolocation) return toast(t('gpsBad'));
   navigator.geolocation.getCurrentPosition(p => {
