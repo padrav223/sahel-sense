@@ -101,7 +101,8 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 .map-heading h2{margin:3px 0 0;font-size:18px;letter-spacing:-.45px;color:#17392d}
 .map-live{font-size:10px;color:#176442;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:7px;padding-bottom:4px}
 .searchrow{padding:8px 14px 10px}
-#map{height:clamp(390px,62vh,650px);margin:0;border-radius:0;box-shadow:none}
+#map{height:280px;margin:0;border-radius:0;box-shadow:none}
+.leaflet-marker-icon{filter:drop-shadow(0 2px 3px #102b2040)}
 .map-stage{position:relative;background:#e8eee9}
 .map-hud{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#ffffffed;border:1px solid #fff;border-radius:12px;box-shadow:0 5px 22px #122d201c;font-size:10px;color:#31473c;pointer-events:none}
 .map-hud b{font-size:13px;color:#0d4938}
@@ -116,7 +117,7 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 .map-tools .toolbar{padding-bottom:12px}
 .trackbar{margin:14px;padding:14px;border-radius:16px;border-color:#dfe8e1}
 #viewList{padding-top:12px}
-@media(min-width:760px){main{max-width:1180px;margin:0 auto}.command-head{padding:28px 30px 22px;border-radius:0 0 22px 22px}.stats-grid{max-width:760px}.map-heading{padding-left:24px;padding-right:24px}.searchrow{max-width:760px}.map-stage{margin:0 16px;border-radius:18px;overflow:hidden}.map-hud{left:18px;right:18px;bottom:18px}.panel{padding:20px 24px}.map-tools{margin:0 16px;border-radius:0 0 18px 18px}}
+@media(min-width:760px){main{max-width:1180px;margin:0 auto}.command-head{padding:28px 30px 22px;border-radius:0 0 22px 22px}.stats-grid{max-width:760px}.map-heading{padding-left:24px;padding-right:24px}.searchrow{max-width:760px}.map-stage{margin:0 16px;border-radius:18px;overflow:hidden}.map-hud{left:18px;right:18px;bottom:18px}#map{height:360px}.panel{padding:20px 24px}.map-tools{margin:0 16px;border-radius:0 0 18px 18px}}
 @media(max-width:380px){.command-head{padding:18px 13px 14px}.stats-grid{gap:5px}.stat-card{padding:8px 6px}.stat-card strong{font-size:21px}.stat-label{font-size:7.3px}.stat-card small{font-size:7.4px}.map-heading{padding-left:13px;padding-right:13px}.map-heading h2{font-size:16px}.map-legend{font-size:8px}}
 
 </style>
@@ -284,7 +285,7 @@ function syncMarkers(){
   const a = filtered(), ids = new Set(a.map(r => r.id));
   for (const [id, m] of markers) if (!ids.has(id)) { layer.removeLayer(m); markers.delete(id); }
   a.forEach(r => {
-    const icon = L.divIcon({ html:pinHtml(r), className:'', iconSize:[34, 42], iconAnchor:[17, 40] });
+    const icon = L.divIcon({ html:pinHtml(r), className:'', iconSize:[42, 50], iconAnchor:[21, 48] });
     let m = markers.get(r.id);
     if (m) { m.setIcon(icon); m._r = r; }
     else { m = L.marker([r.latitude, r.longitude], { icon }).addTo(layer); m._r = r; m.on('click', () => openDetail(m._r)); markers.set(r.id, m); }
