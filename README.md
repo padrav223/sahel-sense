@@ -31,5 +31,12 @@ values ('UUID-DE-L-UTILISATEUR', 'Nom de l’administrateur', 'admin', true);
 - Ne jamais publier de mot de passe ni de clé secrète dans le dépôt.
 - Les changements de statut sont enregistrés dans le journal par les déclencheurs de la base.
 
-## Développement
-Le tableau de pilotage est ajouté sur la branche `feat/tableau-de-bord-institutionnel` et proposé dans une pull request avant intégration à `main`.
+## Publication
+
+Le dépôt publie l'application statique avec GitHub Pages via GitHub Actions. Le workflow `.github/workflows/deploy-pages.yml` déploie automatiquement chaque mise à jour poussée sur `main`.
+
+- Application citoyenne : `index.html`
+- Déclaration : `signaler.html`
+- Centre de pilotage : `pilotage.html`
+
+Dans **Settings → Pages**, la source de publication doit être réglée sur **GitHub Actions**. Le déploiement se vérifie dans l'onglet **Actions** du dépôt.
