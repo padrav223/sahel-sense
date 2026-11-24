@@ -66,6 +66,7 @@ main{width:100%;min-width:0;max-width:600px;padding-left:14px;padding-right:14px
  .photos .btns{flex-basis:100%}
 }
 
+.done-ref{margin:14px auto;padding:12px;max-width:520px;background:#e7f3ec;border:1px solid #cfe2d5;border-radius:12px;color:#0b5129;font-size:12px;overflow-wrap:anywhere}.done-ref b{display:block;margin-top:5px;font-size:13px;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -116,7 +117,7 @@ main{width:100%;min-width:0;max-width:600px;padding-left:14px;padding-right:14px
 </div>
 
 <div class="done" id="done" hidden>
-  <div class="big" id="doneIcon"></div><h1 id="doneTitle"></h1><p class="sub" id="doneSub"></p>
+  <div class="big" id="doneIcon"></div><h1 id="doneTitle"></h1><p class="sub" id="doneSub"></p><div id="doneRef" class="done-ref" hidden></div>
   <a class="btn" id="doneMap" href="index.html"></a>
   <button class="btn alt" id="doneShare" hidden></button>
   <button class="btn alt" id="doneAgain"></button>
@@ -280,6 +281,7 @@ function showDone(item, queued){
   $('form').hidden = true; $('sendbar').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
   $('doneIcon').innerHTML = icon(queued ? 'cloudoff' : 'check', 72);
   $('doneTitle').textContent = t(queued ? 'queuedTitle' : 'thanks'); $('doneSub').textContent = t(queued ? 'queuedSub' : 'thanksSub');
+  $('doneRef').hidden=false; $('doneRef').replaceChildren(el('span',{textContent:queued?'Référence locale à conserver — suivi disponible après synchronisation':'Votre référence de suivi'}),el('b',{textContent:item.id}),el('button',{className:'btn alt sm',style:'margin-top:8px',textContent:'Copier la référence',onclick:async()=>{try{await navigator.clipboard.writeText(item.id);toast('Référence copiée.');}catch{toast('Copiez la référence affichée.');}}}));
   $('doneMap').replaceChildren(ico('map', 18), el('span', { textContent:t('seeOnMap') })); $('doneMap').href = 'index.html' + (queued ? '' : '#s=' + item.id);
   $('doneAgain').replaceChildren(ico('addpin', 18), el('span', { textContent:t('another') })); $('doneAgain').onclick = () => location.reload();
   const sh = $('doneShare'); sh.hidden = queued; sh.replaceChildren(ico('share', 18), el('span', { textContent:t('share') }));
