@@ -120,23 +120,25 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 @media(min-width:760px){main{max-width:1180px;margin:0 auto}.command-head{padding:28px 30px 22px;border-radius:0 0 22px 22px}.stats-grid{max-width:760px}.map-heading{padding-left:24px;padding-right:24px}.searchrow{max-width:760px}.map-stage{margin:0 16px;border-radius:18px;overflow:hidden}.map-hud{left:18px;right:18px;bottom:18px}#map{height:360px}.panel{padding:20px 24px}.map-tools{margin:0 16px;border-radius:0 0 18px 18px}}
 @media(max-width:380px){.command-head{padding:18px 13px 14px}.stats-grid{gap:5px}.stat-card{padding:8px 6px}.stat-card strong{font-size:21px}.stat-label{font-size:7.3px}.stat-card small{font-size:7.4px}.map-heading{padding-left:13px;padding-right:13px}.map-heading h2{font-size:16px}.map-legend{font-size:8px}}
 
+    .platform-note{margin:10px 0 0;color:rgba(255,255,255,.72);font-size:12px;line-height:1.5;max-width:760px}
 </style>
 </head>
 <body>
 <header id="top" class="top"></header>
 <main>
   <section class="command-head">
-    <div class="command-kicker"><span class="command-pulse"></span> CENTRE NATIONAL DE VEILLE CITOYENNE <span class="command-date">MALI</span></div>
-    <div class="command-title">Le territoire, <em>en temps réel.</em></div>
-    <div class="command-sub">Visualisez les problèmes signalés, suivez leur traitement et faites remonter les urgences.</div>
+    <div class="command-kicker"><span class="command-pulse"></span> PLATEFORME CITOYENNE INDÉPENDANTE <span class="command-date">MALI</span></div>
+    <div class="command-title">Les préoccupations locales, <em>rendues visibles.</em></div>
+    <div class="command-sub">Consultez les signalements partagés par les citoyens et suivez leur évolution.</div>
+    <p class="platform-note">Jamana Lakana est une initiative citoyenne indépendante. Elle ne représente aucune administration ni autorité publique et ne constitue pas un service officiel.</p>
     <div class="stats-grid">
-      <article class="stat-card stat-total"><span class="stat-label">SIGNALEMENTS</span><strong id="dashTotal">—</strong><small>dans la base nationale</small></article>
-      <article class="stat-card"><span class="stat-label">À TRAITER</span><strong id="dashOpen">—</strong><small>dossiers ouverts</small></article>
-      <article class="stat-card"><span class="stat-label">RÉSOLUS</span><strong id="dashResolved">—</strong><small>problèmes clôturés</small></article>
-      <article class="stat-card stat-alert"><span class="stat-label">PRIORITAIRES</span><strong id="dashUrgent">—</strong><small>urgences à surveiller</small></article>
+      <article class="stat-card stat-total"><span class="stat-label">SIGNALEMENTS</span><strong id="dashTotal">—</strong><small>sur la plateforme</small></article>
+      <article class="stat-card"><span class="stat-label">À TRAITER</span><strong id="dashOpen">—</strong><small>signalements en cours</small></article>
+      <article class="stat-card"><span class="stat-label">RÉSOLUS</span><strong id="dashResolved">—</strong><small>signalements marqués résolus</small></article>
+      <article class="stat-card stat-alert"><span class="stat-label">PRIORITAIRES</span><strong id="dashUrgent">—</strong><small>signalements prioritaires</small></article>
     </div>
   </section>
-  <div class="map-heading"><div><span class="eyebrow">OBSERVATOIRE DU TERRITOIRE</span><h2>Carte nationale des signalements</h2></div><span class="map-live"><i></i> Flux citoyen</span></div>
+  <div class="map-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Carte des signalements partagés</h2></div><span class="map-live"><i></i> Flux citoyen</span></div>
   <div class="searchrow">
     <div class="sbox"><span class="ic" id="sIc"></span><input type="search" id="q" data-ph="search" autocomplete="off"></div>
     <button class="round" id="locBtn" aria-label="Ma position"></button>
