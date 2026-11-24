@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#0b382b">
 <title>Jamana Lakana — Administration</title>
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:light;--ink:#152b24;--muted:#73827b;--green:#16734a;--green2:#0e5035;--lime:#e8f4ed;--gold:#d8b65b;--bg:#f3f6f3;--line:#e3eae5;--red:#c44747;--orange:#bd7923;--blue:#3977a8;--white:#fff;--shadow:0 8px 28px rgba(20,48,34,.07)}
@@ -66,6 +68,29 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efe7 0,transparent 30%),var
 .empty{padding:35px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #ccd8cf;border-radius:16px;font-size:13px}.footnote{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
 @media(max-width:600px){.topbar{height:64px;padding:0 14px}.who{display:none}.layout{padding:20px 12px 42px}.welcome{display:block}.welcome-actions{margin-top:14px}.kpi{padding:14px}.kpi strong{font-size:27px}.panel{padding:16px}.report{grid-template-columns:1fr}.report-side{align-items:stretch;min-width:0;display:grid;grid-template-columns:auto minmax(140px,1fr);align-items:center}.report-side .status{justify-self:start}.toolbar{gap:7px}.toolbar input{flex-basis:100%}.toolbar select{flex:1;min-width:0}.barrow{grid-template-columns:84px 1fr 28px}}
+
+/* Direction artistique centre de supervision */
+.topbar{background:linear-gradient(110deg,#082f26,#0d4938 72%,#1b6249);box-shadow:0 8px 24px #082f2626}
+.brand-mark{background:linear-gradient(145deg,#e3c574,#bd9948);color:#153b2d;border-radius:14px}
+.layout{max-width:1240px;margin:0 auto}
+.welcome{background:radial-gradient(circle at 90% 0%,#1c725722,transparent 35%),linear-gradient(130deg,#fff,#f4f8f4);border:1px solid #e2ebe4;border-radius:22px;padding:24px;box-shadow:0 8px 28px #153d2810}
+.welcome h1{letter-spacing:-1.1px;font-size:clamp(25px,4vw,34px)}
+.kpi{border-radius:18px;border-color:#e2ebe4;box-shadow:0 8px 24px #153d280b;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.kpi strong{font-size:34px;letter-spacing:-1px}
+.panel{border-radius:18px;border-color:#e2ebe4;box-shadow:0 8px 24px #153d280b}
+.national-map-panel{margin-bottom:18px}
+.national-map-panel .panel-title{align-items:center}
+#opsMap{height:420px;border-radius:14px;overflow:hidden;background:#e9efe9;z-index:1}
+.map-legend-admin{display:flex;gap:16px;flex-wrap:wrap;padding-top:12px;color:var(--muted);font-size:12px;font-weight:700}
+.map-legend-admin span{display:flex;align-items:center;gap:6px}
+.map-legend-admin i{width:9px;height:9px;border-radius:50%;background:#c44747}
+.map-legend-admin i.progress{background:#bd7923}.map-legend-admin i.done{background:#267b51}
+.report{border-radius:15px;border:1px solid #e6ece7;box-shadow:0 4px 14px #163b2708}
+.report:hover{border-color:#c8d9ce;box-shadow:0 8px 22px #163b2710}
+.btn{border-radius:11px}
+@media(max-width:600px){.welcome{padding:18px}.national-map-panel{padding:13px!important}#opsMap{height:350px}.kpi strong{font-size:29px}}
+
 </style>
 </head>
 <body>
@@ -97,6 +122,11 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efe7 0,transparent 30%),var
       <article class="kpi"><div class="kpi-head"><span>En intervention</span><span class="kpi-icon">⌁</span></div><strong id="kProgress">—</strong><small>Dossiers en cours</small></article>
       <article class="kpi"><div class="kpi-head"><span>Résolus</span><span class="kpi-icon">✓</span></div><strong id="kResolved">—</strong><small>Problèmes clôturés</small></article>
     </section>
+    <section class="panel national-map-panel">
+      <div class="panel-title"><div><div class="eyebrow">CARTOGRAPHIE OPÉRATIONNELLE</div><h2>Situation géographique nationale</h2></div><small id="opsMapCount">0 point</small></div>
+      <div id="opsMap" aria-label="Carte nationale des signalements"></div>
+      <div class="map-legend-admin"><span><i class="new"></i>Nouveau</span><span><i class="progress"></i>En cours</span><span><i class="done"></i>Résolu</span></div>
+    </section>
     <section class="grid">
       <article class="panel"><div class="panel-title"><h2>État des signalements</h2><small>Répartition par statut</small></div><div class="bars" id="statusBars"></div></article>
       <article class="panel"><div class="panel-title"><h2>Priorités d'action</h2><small>Situations urgentes</small></div><div class="summary-list" id="prioritySummary"></div></article>
@@ -115,7 +145,7 @@ const SUPABASE_URL = 'https://vjqhoqguwyfldfhkdlbb.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqcWhvcWd1d3lmbGRmaGtkbGJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjE0MDgsImV4cCI6MjExMTA5NzQwOH0.8TiCTJfyrsZUV3dIj5vRGkJweYVoOoythv63qRUvxBs';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
-let currentUser = null, staffProfile = null, records = [], installPrompt = null, staffOptions = [];
+let currentUser = null, staffProfile = null, records = [], installPrompt = null, staffOptions = [], opsMap = null, opsLayer = null, adminChannel = null, adminReloadTimer = null;
 const STATUS = {nouveau:'Nouveau',en_cours:'En cours','résolu':'Résolu'};
 const STAGE = {received:'Reçu',verified:'Vérifié',transmitted:'Transmis',in_progress:'En intervention',resolved:'Résolu'};
 async function loadStaff(){if(!['admin','superviseur'].includes(staffProfile?.role)){staffOptions=[];return;}const {data,error}=await sb.from('staff').select('user_id,full_name,organisation,commune,role').eq('active',true).order('full_name');if(error){console.warn('Liste du personnel indisponible',error);staffOptions=[];return;}staffOptions=data||[];}
@@ -127,13 +157,41 @@ function setBusy(on){$('loginBtn').disabled=on;$('loginBtn').textContent=on?'Con
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
 function exportCsv(){const rows=[['ID','Catégorie','Description','Commune','Quartier','Priorité','Statut','Étape','Latitude','Longitude','Créé le'],...filtered().map(r=>[r.id,r.category,r.description,r.commune,r.quartier,r.priority,r.status,r.workflow_stage,r.latitude,r.longitude,r.created_at])];const blob=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sahel-sense-signalements.csv';a.click();URL.revokeObjectURL(url);}
 async function authenticate(email,password){const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;const {data:profile,error:profileError}=await sb.from('staff').select('user_id,full_name,phone,organisation,commune,role,active').eq('user_id',currentUser.id).maybeSingle();if(profileError)throw profileError;if(!profile||!profile.active){await sb.auth.signOut();currentUser=null;throw new Error('Ce compte ne dispose pas d’une habilitation active. Contactez l’administrateur de la plateforme.');}staffProfile=profile;}
-async function openApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=staffProfile.full_name||currentUser.email;$('userRole').textContent=roleLabel(staffProfile.role)+(staffProfile.commune?' · '+staffProfile.commune:'');await loadStaff();await loadRecords();}
+async function openApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=staffProfile.full_name||currentUser.email;$('userRole').textContent=roleLabel(staffProfile.role)+(staffProfile.commune?' · '+staffProfile.commune:'');await loadStaff();initOpsMap();await loadRecords();startAdminRealtime();}
+function initOpsMap(){
+  if(opsMap||!window.L)return;
+  opsMap=L.map('opsMap',{zoomControl:true}).setView([17,-3.5],5.4);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(opsMap);
+  opsLayer=L.layerGroup().addTo(opsMap);
+  setTimeout(()=>opsMap.invalidateSize(),120);
+}
+function renderOpsMap(rows){
+  if(!opsMap||!opsLayer)return;
+  opsLayer.clearLayers();
+  const visible=rows.filter(r=>Number.isFinite(+r.latitude)&&Number.isFinite(+r.longitude));
+  $('opsMapCount').textContent=visible.length+' point(s) cartographié(s)';
+  visible.forEach(r=>{
+    const color=r.status==='résolu'?'#267b51':r.status==='en_cours'?'#bd7923':'#c44747';
+    const marker=L.circleMarker([+r.latitude,+r.longitude],{radius:r.priority==='critique'?10:7,color:'#fff',weight:2,fillColor:color,fillOpacity:.95}).addTo(opsLayer);
+    const loc=[r.quartier,r.commune].filter(Boolean).join(' · ')||'Localisation à préciser';
+    marker.bindPopup('<b>'+esc(r.category)+'</b><br>'+esc(loc)+'<br>'+esc(r.description.slice(0,170))+'<br><small>'+esc(STATUS[r.status]||r.status)+'</small>');
+  });
+  if(visible.length>1){const b=L.latLngBounds(visible.map(r=>[+r.latitude,+r.longitude]));if(b.isValid())opsMap.fitBounds(b.pad(.25),{maxZoom:8});}
+  setTimeout(()=>opsMap.invalidateSize(),80);
+}
+function startAdminRealtime(){
+  if(adminChannel)return;
+  adminChannel=sb.channel('jamana-admin-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'signalements'},()=>{
+      clearTimeout(adminReloadTimer);adminReloadTimer=setTimeout(()=>loadRecords().catch(e=>showNotice(e.message,true)),500);
+    }).subscribe();
+}
 async function loadRecords(){ $('reports').innerHTML='<div class="empty">Actualisation des données…</div>';const {data,error}=await sb.from('signalements').select('id,category,description,latitude,longitude,commune,quartier,priority,status,photo_url,votes_count,created_at,workflow_stage,assigned_to,updated_at,resolution_note,hidden').order('created_at',{ascending:false}).limit(1500);if(error)throw error;records=data||[];render();$('updatedAt').textContent='Données actualisées le '+dateLabel(new Date().toISOString());}
 function filtered(){const q=$('search').value.trim().toLocaleLowerCase('fr');const status=$('statusFilter').value;const priority=$('priorityFilter').value;const visibility=$('visibilityFilter').value;const stage=$('stageFilter')?.value||'';return records.filter(r=>(visibility==='all'||(visibility==='hidden'?r.hidden===true:r.hidden!==true))&&(!status||r.status===status)&&(!priority||r.priority===priority)&&(!stage||r.workflow_stage===stage)&&(!q||[r.description,r.category,r.commune,r.quartier,r.workflow_stage].filter(Boolean).join(' ').toLocaleLowerCase('fr').includes(q)));}
 function render(){const visible=records.filter(r=>!r.hidden),total=visible.length,n=visible.filter(r=>r.status==='nouveau').length,p=visible.filter(r=>r.status==='en_cours').length,d=visible.filter(r=>r.status==='résolu').length,urgent=visible.filter(r=>['urgent','critique'].includes(r.priority)&&r.status!=='résolu').length; $('kTotal').textContent=total;$('kNew').textContent=n;$('kProgress').textContent=p;$('kResolved').textContent=d;
 const max=Math.max(total,1);$('statusBars').innerHTML=[['Nouveaux',n,'red'],['En cours',p,'orange'],['Résolus',d,'']].map(([label,value,color])=>'<div class="barrow"><span>'+label+'</span><div class="bartrack"><div class="barfill '+color+'" style="width:'+(value/max*100)+'%"></div></div><b>'+value+'</b></div>').join('');
 const priorities=[['Critiques',visible.filter(r=>r.priority==='critique'&&r.status!=='résolu').length,'red'],['Urgents',visible.filter(r=>r.priority==='urgent'&&r.status!=='résolu').length,'orange'],['Normaux',visible.filter(r=>r.priority==='normal'&&r.status!=='résolu').length,'blue'],['Faibles',visible.filter(r=>r.priority==='faible'&&r.status!=='résolu').length,'']];$('prioritySummary').innerHTML=priorities.map(([label,value,color])=>'<div class="summary-item"><span class="summary-left"><i class="dot '+color+'"></i>'+label+'</span><b>'+value+'</b></div>').join('')+'<div class="notice">'+urgent+' situation(s) urgente(s) ou critique(s) encore ouvertes.</div>';
-const list=filtered();$('recordCount').textContent=total+' dossier(s)';$('resultLabel').textContent=list.length+' résultat(s)';if(!list.length){$('reports').innerHTML='<div class="empty">Aucun signalement ne correspond à votre recherche.</div>';return;}
+renderOpsMap(visible);const list=filtered();$('recordCount').textContent=total+' dossier(s)';$('resultLabel').textContent=list.length+' résultat(s)';if(!list.length){$('reports').innerHTML='<div class="empty">Aucun signalement ne correspond à votre recherche.</div>';return;}
 $('reports').innerHTML=list.map(r=>{const loc=[r.quartier,r.commune].filter(Boolean).join(' · ')||'Localisation à préciser';const maps='https://www.google.com/maps?q='+encodeURIComponent(r.latitude+','+r.longitude);const admin=staffProfile.role==='admin';const manager=['admin','superviseur'].includes(staffProfile.role);const stageOptions=Object.entries(STAGE).map(([v,l])=>'<option value="'+v+'" '+(r.workflow_stage===v?'selected':'')+'>'+l+'</option>').join('');const staffSelect=manager?'<select aria-label="Affecter un agent" data-assign="'+esc(r.id)+'"><option value="">Non affecté</option>'+staffOptions.map(s=>'<option value="'+esc(s.user_id)+'" '+(r.assigned_to===s.user_id?'selected':'')+'>'+esc(s.full_name||s.organisation||s.role)+' · '+esc(s.role)+'</option>').join('')+'</select>':'';return '<article class="report '+(r.hidden?'archived':'')+'"><div class="report-main"><div class="report-top"><span class="category">'+esc(r.category)+'</span>'+(['urgent','critique'].includes(r.priority)?'<span class="priority">'+esc(r.priority)+'</span>':'')+(r.hidden?'<span class="archived-tag">Retiré du public</span>':'')+'</div><h3>'+esc(r.description)+'</h3><div class="report-meta"><span>⌖ '+esc(loc)+'</span><span>◷ '+esc(dateLabel(r.created_at))+'</span><span>♡ '+Number(r.votes_count||0)+'</span><span>Étape : '+esc(STAGE[r.workflow_stage]||'Reçu')+'</span><a href="'+maps+'" target="_blank" rel="noopener">Carte ↗</a></div></div><div class="report-side"><span class="status '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span><select aria-label="Modifier le statut" data-id="'+esc(r.id)+'" '+(r.hidden?'disabled':'')+'><option value="nouveau" '+(r.status==='nouveau'?'selected':'')+'>Nouveau</option><option value="en_cours" '+(r.status==='en_cours'?'selected':'')+'>En cours</option><option value="résolu" '+(r.status==='résolu'?'selected':'')+'>Résolu</option></select><select aria-label="Étape du traitement" data-stage="'+esc(r.id)+'" '+(r.hidden?'disabled':'')+'>'+stageOptions+'</select>'+staffSelect+'<div class="report-actions"><button class="btn secondary" data-note="'+esc(r.id)+'">Journal / preuve</button>'+(admin?'<button class="btn '+(r.hidden?'restore':'danger')+'" data-moderate="'+esc(r.id)+'" data-hidden="'+(!r.hidden)+'">'+(r.hidden?'Restaurer':'Supprimer')+'</button>':'')+'</div></div></article>';}).join('');
 $('reports').querySelectorAll('select[data-id]').forEach(sel=>sel.addEventListener('change',()=>changeStatus(sel.dataset.id,sel.value,sel)));
 $('reports').querySelectorAll('select[data-stage]').forEach(sel=>sel.addEventListener('change',()=>changeStage(sel.dataset.stage,sel.value,sel)));
