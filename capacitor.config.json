@@ -1,0 +1,8 @@
+{
+  "appId": "ml.ida.sahelsense",
+  "appName": "Sahel Sense",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
