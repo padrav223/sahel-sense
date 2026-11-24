@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12703A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Jamana Lakana – Signaler un problème</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:600px;margin:0 auto;padding:10px 14px calc(150px + env(safe-area-inset-bottom));overflow-x:hidden}
+h1{font-size:20px;margin:6px 0 2px}.sub{margin:0 0 4px;color:var(--mute);font-size:13.5px}
+h2{font-size:15.5px;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+h2 .n{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:11px 4px 9px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.cat.on{border-color:var(--green);background:var(--green-l);box-shadow:0 0 0 2px rgba(18,112,58,.15)}
+.cat .ic{width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;background:var(--bg)}
+.cat.on .ic{background:#fff}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.photos{display:flex;gap:10px;align-items:center}
+.photos img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.photos .btns{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.photos .btn{width:100%}
+#pmap{height:230px;border-radius:12px;z-index:1}
+.gps{font-size:13px;margin-top:8px;color:var(--mute);display:flex;gap:6px;align-items:center}.gps.ok{color:var(--st-resolu);font-weight:700}.gps.bad{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label small{display:block;margin:0 0 4px;font-weight:700;font-size:12.5px}
+.phrases{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.phrases:empty{display:none}
+.phrases button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.urgent{display:flex;gap:12px;align-items:center;background:#FFF1F2;border:1.5px solid #F2BFC5;border-radius:14px;padding:12px;color:var(--red)}
+.urgent input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.urgent div{color:var(--ink);font-size:14px}
+.sendbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:16px 14px 8px;background:linear-gradient(rgba(245,247,245,0),var(--bg) 40%);z-index:1250}
+.sendbar .btn{max-width:572px;margin:0 auto;box-shadow:0 4px 14px rgba(18,112,58,.35)}
+.pending{background:#FFF6E0;border:1px solid #EFD18B;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0;display:flex;gap:8px;align-items:center}
+.done{text-align:center;padding:26px 4px}.done .big{color:var(--st-resolu);margin-bottom:6px}
+.done .btn{margin-top:10px}
+.sim{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.sim img,.sim .ph{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--green-l);display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<header id="top" class="top"></header>
+<main>
+<div id="form">
+  <h1 data-i18n="reportTitle"></h1><p class="sub" data-i18n="reportSub"></p>
+  <div id="pendingBox"></div>
+
+  <h2><span class="n">1</span><span data-i18n="s1x"></span></h2>
+  <div class="cats" id="cats"></div>
+
+  <h2><span class="n">2</span><span data-i18n="s2x"></span></h2>
+  <div class="card photos">
+    <img id="preview" alt="" hidden>
+    <div class="btns">
+      <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fGal" accept="image/*" hidden>
+      <button class="btn alt sm" id="bCam"></button>
+      <button class="btn alt sm" id="bGal"></button>
+      <button class="btn alt sm" id="bDel" hidden></button>
+    </div>
+  </div>
+  <p class="meta" style="margin-top:6px" data-i18n="photoTip"></p>
+
+  <h2><span class="n">3</span><span data-i18n="s3x"></span></h2>
+  <div class="card">
+    <div id="pmap"></div>
+    <div class="gps" id="gpsInfo"></div>
+    <p class="meta" style="margin:4px 0 8px" data-i18n="pinTip"></p>
+    <button class="btn alt sm" id="gpsBtn"></button>
+    <div class="two" style="margin-top:12px">
+      <label><small data-i18n="commune"></small><input type="text" id="commune" list="dlCommune" maxlength="80" autocomplete="off"></label>
+      <label><small data-i18n="quartier"></small><input type="text" id="quartier" list="dlQuartier" maxlength="80" autocomplete="off"></label>
+    </div>
+    <p class="meta" style="margin:6px 0 0" data-i18n="zoneAuto"></p>
+    <datalist id="dlCommune"></datalist><datalist id="dlQuartier"></datalist>
+  </div>
+
+  <h2><span class="n">4</span><span data-i18n="s4x"></span></h2>
+  <div class="card">
+    <div class="phrases" id="phrases"></div>
+    <textarea id="desc" maxlength="1000" data-ph="descPh"></textarea>
+    <button class="btn alt sm" id="mic" style="margin-top:8px" hidden></button>
+  </div>
+
+  <label class="urgent" style="margin-top:16px"><span class="ic" id="urgIc"></span><div><b data-i18n="urgent"></b><div class="meta" data-i18n="urgentSub"></div></div><input type="checkbox" id="urgent" style="margin-left:auto"></label>
+</div>
+
+<div class="done" id="done" hidden>
+  <div class="big" id="doneIcon"></div><h1 id="doneTitle"></h1><p class="sub" id="doneSub"></p>
+  <a class="btn" id="doneMap" href="index.html"></a>
+  <button class="btn alt" id="doneShare" hidden></button>
+  <button class="btn alt" id="doneAgain"></button>
+</div>
+</main>
+<div class="sendbar" id="sendbar"><button class="btn" id="sendBtn"></button></div>
+<nav id="nav"></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+chrome('report');
+Object.assign(FR, { s1x:'Quel problème ?', s2x:'Une photo', s3x:'Où est-ce ?', s4x:'Quelques mots' });
+$('urgIc').innerHTML = icon('warn', 26);
+
+let category = null, pos = null, photoBlob = null, zoneTouched = false;
+
+/* ---------- Libellés à icônes ---------- */
+function labels(){
+  $('bCam').replaceChildren(ico('camera', 18), el('span', { textContent:t('takePhoto') }));
+  $('bGal').replaceChildren(ico('image', 18), el('span', { textContent:t('pickPhoto') }));
+  $('bDel').replaceChildren(ico('close', 16), el('span', { textContent:t('removePhoto') }));
+  $('gpsBtn').replaceChildren(ico('locate', 18), el('span', { textContent:t('useMyPos') }));
+  $('sendBtn').replaceChildren(ico('check', 20), el('span', { textContent:t('send') }));
+  initMic();
+}
+
+/* ---------- Catégories + phrases rapides ---------- */
+function buildCats(){
+  const box = $('cats'); box.innerHTML = '';
+  CATS.forEach(([k, col]) => { const i = ico(k, 24); i.style.color = col;
+    const b = el('button', { className:'cat' + (k === category ? ' on' : '') }, i, el('span', { textContent:t(k) }));
+    b.onclick = () => { category = k; buildCats(); buildPhrases(); refreshPin(); }; box.append(b); });
+}
+function buildPhrases(){
+  const box = $('phrases'); box.innerHTML = '';
+  (category ? t('phrases_' + category) : []).forEach(p => { const b = el('button', { textContent:p }); b.onclick = () => { const d = $('desc'); d.value = (d.value ? d.value.trim() + '. ' : '') + p; }; box.append(b); });
+}
+window.onLang = () => { buildCats(); buildPhrases(); labels(); updatePending(); };
+
+/* ---------- Photo ---------- */
+async function onPhoto(f){
+  if (!f) return;
+  try { photoBlob = await compress(f); $('preview').src = URL.createObjectURL(photoBlob); $('preview').hidden = false; $('bDel').hidden = false; }
+  catch { toast(t('err') + 'photo'); }
+}
+$('bCam').onclick = () => $('fCam').click(); $('bGal').onclick = () => $('fGal').click();
+$('fCam').onchange = e => onPhoto(e.target.files[0]); $('fGal').onchange = e => onPhoto(e.target.files[0]);
+$('bDel').onclick = () => { photoBlob = null; $('preview').hidden = true; $('bDel').hidden = true; $('fCam').value = $('fGal').value = ''; };
+
+/* ---------- Carte de position ---------- */
+const map = L.map('pmap').setView([12.6392, -8.0029], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+let marker = null, acc = null, geoTimer = null;
+function pinIconFor(){ return L.divIcon({ html:pinHtml({ category:category || 'Autre', status:'nouveau' }), className:'', iconSize:[34, 42], iconAnchor:[17, 40] }); }
+function refreshPin(){ if (marker) marker.setIcon(pinIconFor()); }
+function setGps(cls, msg, ic){ const g = $('gpsInfo'); g.className = 'gps ' + cls; g.replaceChildren(ico(ic, 16), el('span', { textContent:msg })); }
+function setPos(lat, lng, accuracy, fly){
+  pos = { lat, lng };
+  if (!marker) { marker = L.marker([lat, lng], { draggable:true, icon:pinIconFor() }).addTo(map); marker.on('dragend', () => { const p = marker.getLatLng(); setPos(p.lat, p.lng, null, false); }); }
+  else marker.setLatLng([lat, lng]);
+  if (acc) { map.removeLayer(acc); acc = null; }
+  if (accuracy) acc = L.circle([lat, lng], { radius:accuracy, color:'#1E7BF2', weight:1, fillOpacity:.1 }).addTo(map);
+  if (fly) map.flyTo([lat, lng], 17);
+  if (!inMali(lat, lng)) setGps('bad', t('outMali'), 'warn');
+  else setGps('ok', accuracy ? t('gpsOk', { m:Math.round(accuracy) }) : lat.toFixed(5) + ', ' + lng.toFixed(5), 'pin');
+  clearTimeout(geoTimer); geoTimer = setTimeout(() => revGeo(lat, lng), 900);
+}
+map.on('click', e => setPos(e.latlng.lat, e.latlng.lng, null, false));
+function getGps(){
+  setGps('', t('gpsWait'), 'locate');
+  if (!navigator.geolocation) return setGps('bad', t('gpsBad'), 'warn');
+  navigator.geolocation.getCurrentPosition(p => setPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy, true),
+    () => setGps('bad', t('gpsBad'), 'warn'), { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+}
+$('gpsBtn').onclick = getGps;
+
+/* ---------- Commune / quartier proposés automatiquement ---------- */
+let zonesDb = [];
+loadZones().then(z => { zonesDb = z; fillCommunes(); });
+function fillCommunes(){
+  const s = new Set(COMMUNES); zonesDb.forEach(z => z.commune && s.add(z.commune));
+  $('dlCommune').innerHTML = ''; [...s].forEach(c => $('dlCommune').append(el('option', { value:c })));
+  fillQuartiers();
+}
+function fillQuartiers(){
+  const c = $('commune').value.trim().toLowerCase(), dl = $('dlQuartier'); dl.innerHTML = '';
+  const q = new Set(zonesDb.filter(z => z.quartier && (!c || (z.commune || '').toLowerCase() === c)).map(z => z.quartier));
+  q.forEach(x => dl.append(el('option', { value:x })));
+}
+$('commune').oninput = () => { zoneTouched = true; fillQuartiers(); }; $('quartier').oninput = () => { zoneTouched = true; };
+async function revGeo(lat, lng){
+  if (zoneTouched || !navigator.onLine) return;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=17&accept-language=fr&lat=${lat}&lon=${lng}`);
+    const a = (await r.json()).address || {};
+    const cands = [a.city_district, a.suburb, a.county, a.municipality, a.state_district].filter(Boolean);
+    const m = cands.map(x => /commune\s+(?:n°\s*)?([ivx]+)/i.exec(x)).find(Boolean);
+    const city = a.city || a.town || a.village || a.municipality || '';
+    const commune = m ? `Commune ${m[1].toUpperCase()}` + (/bamako/i.test(city + ' ' + (a.state || '')) ? ' (Bamako)' : '') : city;
+    const quartier = a.neighbourhood || a.quarter || (a.suburb && !/commune/i.test(a.suburb) ? a.suburb : '') || a.hamlet || '';
+    if (!zoneTouched) { $('commune').value = commune || ''; $('quartier').value = quartier || ''; fillQuartiers(); }
+  } catch {}
+}
+
+/* ---------- Dictée vocale (si le téléphone la permet) ---------- */
+let rec = null;
+function initMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('mic');
+  if (!SR) return; b.hidden = false;
+  const paint = () => b.replaceChildren(ico('mic', 18), el('span', { textContent:rec ? t('micStop') : t('mic') }));
+  paint();
+  b.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = false;
+    rec.onresult = e => { const d = $('desc'); d.value = (d.value ? d.value + ' ' : '') + e.results[0][0].transcript; };
+    rec.onend = () => { rec = null; paint(); }; rec.onerror = () => { rec = null; paint(); };
+    rec.start(); paint();
+  };
+}
+
+/* ---------- Envoi ---------- */
+async function updatePending(){
+  const n = (await qAll()).length, box = $('pendingBox'); box.innerHTML = '';
+  if (n) box.append(el('div', { className:'pending' }, ico('cloudoff', 18), el('span', { textContent:t('pending', { n }) })));
+}
+async function findSimilar(){
+  if (!navigator.onLine) return [];
+  const d = .0015;
+  const { data } = await sb.from('signalements').select('id,category,description,photo_url,votes_count,created_at,commune,quartier')
+    .eq('category', category).neq('status', 'résolu').gte('latitude', pos.lat - d).lte('latitude', pos.lat + d).gte('longitude', pos.lng - d).lte('longitude', pos.lng + d)
+    .order('created_at', { ascending:false }).limit(3);
+  return data || [];
+}
+function askSimilar(list){
+  return new Promise(resolve => {
+    let decided = false;
+    sheet((s, close) => {
+      s.append(el('h3', { textContent:t('similarTitle') }), el('p', { className:'meta', textContent:t('similarSub') }));
+      list.forEach(r => {
+        const p = safePhoto(r.photo_url), col = CAT[r.category].c;
+        const ph = p ? el('img', { src:p, alt:'' }) : el('div', { className:'ph' }, ico(r.category, 26)); if (!p) ph.style.color = col;
+        const row = el('div', { className:'sim' }, ph,
+          el('div', { style:'flex:1;min-width:0' }, el('div', { textContent:r.description, style:'font-size:13.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }),
+            el('div', { className:'meta', textContent:fmtAgo(r.created_at) + ' · ' + r.votes_count + ' ' + t('me2').toLowerCase() })));
+        const b = withIcon('button', 'like', t('sameOne'), { className:'btn sm' }, 16);
+        b.onclick = async () => { const { error } = await sb.from('signalement_votes').insert({ signalement_id:r.id, device_id:deviceId });
+          toast(error && error.code === '23505' ? t('already') : t('voted')); decided = true; close(); resolve('vote'); };
+        row.append(b); s.append(row);
+      });
+      const no = el('button', { className:'btn alt', style:'margin-top:10px', textContent:t('differentOne') }); no.onclick = () => { decided = true; close(); resolve('new'); }; s.append(no);
+    });
+    const bg = document.querySelector('.sheet-bg:last-of-type');
+    const cancel = () => { if (!decided) { decided = true; resolve('cancel'); } };
+    bg.addEventListener('click', e => { if (e.target === bg) cancel(); });
+    bg.querySelector('.close').addEventListener('click', cancel);
+  });
+}
+function showDone(item, queued){
+  $('form').hidden = true; $('sendbar').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+  $('doneIcon').innerHTML = icon(queued ? 'cloudoff' : 'check', 72);
+  $('doneTitle').textContent = t(queued ? 'queuedTitle' : 'thanks'); $('doneSub').textContent = t(queued ? 'queuedSub' : 'thanksSub');
+  $('doneMap').replaceChildren(ico('map', 18), el('span', { textContent:t('seeOnMap') })); $('doneMap').href = 'index.html' + (queued ? '' : '#s=' + item.id);
+  $('doneAgain').replaceChildren(ico('addpin', 18), el('span', { textContent:t('another') })); $('doneAgain').onclick = () => location.reload();
+  const sh = $('doneShare'); sh.hidden = queued; sh.replaceChildren(ico('share', 18), el('span', { textContent:t('share') }));
+  sh.onclick = () => shareWhatsApp({ ...item.data, id:item.id });
+}
+$('sendBtn').onclick = async () => {
+  const description = $('desc').value.trim();
+  if (!category) return toast(t('needCat'));
+  if (!pos) return toast(t('needGps'));
+  if (!inMali(pos.lat, pos.lng)) return toast(t('outMali'));
+  if (description.length < 3) return toast(t('needDesc'));
+  const btn = $('sendBtn'); btn.disabled = true; btn.replaceChildren(el('span', { textContent:t('sending') }));
+  try {
+    const sim = await findSimilar();
+    if (sim.length) { const a = await askSimilar(sim); if (a === 'vote') { location.href = 'index.html#s=' + sim[0].id; return; } if (a === 'cancel') return; }
+    const id = crypto.randomUUID();
+    const item = { id, blob:photoBlob, data:{ id, category, description, latitude:pos.lat, longitude:pos.lng,
+      commune:$('commune').value.trim() || null, quartier:$('quartier').value.trim() || null, priority:$('urgent').checked ? 'urgent' : 'normal', device_id:deviceId } };
+    try { await sendReport(item); addMine(id); showDone(item, false); }
+    catch (e) { if (e instanceof Fatal) toast(t('err') + e.message); else { await qAdd(item); showDone(item, true); } }
+  } finally { btn.disabled = false; labels(); }
+};
+addEventListener('online', () => flushQueue(updatePending));
+
+buildCats(); buildPhrases(); labels(); updatePending(); flushQueue(updatePending); getGps();
+</script>
+</body>
+</html>

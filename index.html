@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12703A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Jamana Lakana – Les signalements</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;overflow-x:hidden}
+.searchrow{display:flex;gap:8px;padding:10px 14px 8px}
+.sbox{position:relative;flex:1;min-width:0}
+.sbox .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.sbox input{padding-left:40px;border-radius:24px;height:44px;background:#fff;box-shadow:var(--shadow);border-color:transparent}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:var(--shadow);color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+.toolbar{display:flex;gap:6px;padding:0 14px 10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.seg{display:flex;background:#fff;border-radius:22px;padding:2px;box-shadow:var(--shadow);flex:none}
+.seg button{border:0;background:none;border-radius:20px;padding:7px 11px;font-weight:700;font-size:13px;color:var(--mute);display:flex;gap:5px;align-items:center}
+.seg button.on{background:var(--green-l);color:var(--green)}
+.toolbar .pill{padding:7px 11px;font-size:13px;box-shadow:var(--shadow);border-color:transparent}
+.badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;line-height:16px}
+#map{height:clamp(240px,42vh,420px);border-radius:16px;margin:0 14px;box-shadow:var(--shadow);z-index:1}
+.zonebar{margin:0 14px 10px;background:var(--green-l);border-radius:12px;padding:9px 12px;display:flex;gap:10px;align-items:center;color:var(--green-d)}
+.zonebar b{display:block;font-size:14px}
+.zonebar button{margin-left:auto;border:0;background:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex:none}
+.panel{background:#fff;border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:500;padding:14px 14px 4px;box-shadow:0 -4px 16px rgba(16,40,28,.08)}
+.head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.head h2{margin:0;font-size:16.5px}
+.head a{font-size:13px;color:var(--green);font-weight:700;text-decoration:none;cursor:pointer;margin-left:12px}
+.list{padding:0 14px}
+.more{margin:4px 14px 14px;width:calc(100% - 28px)}
+.zone-card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
+.zone-card .h{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--green)}
+.zone-card .h b{flex:1;font-size:15px;color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0;display:flex}
+.bar i{display:block;height:100%}
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qs button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.tl{margin:8px 0 8px 6px;padding-left:16px;border-left:2px solid var(--line)}
+.tl div{margin:0 0 8px;font-size:13.5px;position:relative}
+.tl div:before{content:"";position:absolute;left:-23px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .btn{width:100%}
+.sub{margin:0 0 6px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<header id="top" class="top"></header>
+<main>
+  <div class="searchrow">
+    <div class="sbox"><span class="ic" id="sIc"></span><input type="search" id="q" data-ph="search" autocomplete="off"></div>
+    <button class="round" id="locBtn" aria-label="Ma position"></button>
+  </div>
+  <div class="scroll-x" id="chips"></div>
+  <div class="toolbar">
+    <div class="seg"><button id="mMap" class="on"></button><button id="mList"></button></div>
+    <button class="pill" id="zBtn"></button>
+    <button class="pill" id="fBtn"></button>
+  </div>
+  <div class="zonebar" id="zonebar" hidden></div>
+
+  <section id="viewMap">
+    <div id="map"></div>
+    <div class="panel">
+      <div class="head"><h2 data-i18n="recent"></h2><span class="live off" id="live"><i></i><span id="liveTxt"></span></span><a id="seeAll" data-i18n="seeAll"></a></div>
+      <div id="recent"></div>
+    </div>
+  </section>
+  <section id="viewList" hidden><div class="list" id="list"></div><button class="btn alt more" id="more" hidden data-i18n="seeAll"></button></section>
+</main>
+<nav id="nav"></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+chrome('view');
+$('sIc').innerHTML = icon('search', 20); $('locBtn').innerHTML = icon('locate', 24);
+
+/* ---------- État ---------- */
+let all = [], mode = 'map', shown = 30, me = null, meMarker = null;
+const F = { cat:'', status:'', commune:'', quartier:'', mine:false, sort:'recent', q:'' };
+const fresh = new Set();
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const SELECT = 'id,category,description,latitude,longitude,commune,quartier,priority,status,photo_url,votes_count,created_at';
+
+function filtered(){
+  const mine = getMine(), q = norm(F.q);
+  let a = all.filter(r =>
+    (!F.cat || r.category === F.cat) && (!F.status || r.status === F.status) &&
+    (!F.commune || norm(r.commune) === norm(F.commune)) && (!F.quartier || norm(r.quartier) === norm(F.quartier)) &&
+    (!F.mine || mine.includes(r.id)) &&
+    (!q || norm([r.description, r.commune, r.quartier, t(r.category), t(r.status)].join(' ')).includes(q)));
+  if (F.sort === 'votes') a = a.slice().sort((x, y) => y.votes_count - x.votes_count || new Date(y.created_at) - new Date(x.created_at));
+  if (F.sort === 'near' && me) a = a.slice().sort((x, y) => km(me.lat, me.lng, x.latitude, x.longitude) - km(me.lat, me.lng, y.latitude, y.longitude));
+  return a;
+}
+
+/* ---------- Chargement + temps réel ---------- */
+async function load(){
+  const { data, error } = await sb.from('signalements').select(SELECT).order('created_at', { ascending:false }).limit(1000);
+  if (error) return toast(t('oops'));
+  all = data; render(); openFromHash();
+}
+let wasDown = false;
+function setLive(on){ $('live').classList.toggle('off', !on); $('liveTxt').textContent = on ? t('live') : t('offline'); }
+sb.channel('signalements-live')
+  .on('postgres_changes', { event:'*', schema:'public', table:'signalements' }, p => {
+    if (p.eventType === 'INSERT') {
+      const r = p.new; if (all.some(x => x.id === r.id)) return;
+      all.unshift(r); fresh.add(r.id); setTimeout(() => { fresh.delete(r.id); renderLists(); }, 3000);
+      if (!getMine().includes(r.id)) toast(t('newOne', { c:t(r.category), z:zoneLabel(r) }));
+    } else if (p.eventType === 'UPDATE') {
+      const i = all.findIndex(x => x.id === p.new.id);
+      if (i >= 0) all[i] = { ...all[i], ...p.new }; else all.unshift(p.new);
+    } else if (p.eventType === 'DELETE') { all = all.filter(x => x.id !== p.old.id); }
+    render();
+  })
+  .subscribe(s => { setLive(s === 'SUBSCRIBED'); if (s === 'SUBSCRIBED' && wasDown) load(); if (s !== 'SUBSCRIBED') wasDown = true; });
+addEventListener('online', () => { flushQueue(load); load(); });
+setInterval(renderLists, 60000);
+
+/* ---------- Rendu ---------- */
+function card(r){
+  const p = safePhoto(r.photo_url), urgent = r.priority === 'urgent' || r.priority === 'critique', col = (CAT[r.category] || CAT.Autre).c;
+  const d = el('div', { className:'item' + (fresh.has(r.id) ? ' fresh' : '') });
+  if (p) d.append(el('img', { src:p, loading:'lazy', alt:'' }));
+  else { const ph = el('div', { className:'ph' }, ico(r.category, 30)); ph.style.color = col; d.append(ph); }
+  const ci = ico(r.category, 17); ci.style.color = col;
+  const title = el('div', { className:'title' }, ci, el('span', { textContent:t(r.category) }));
+  if (urgent) { const w = ico('warn', 15); w.style.color = 'var(--red)'; title.append(w); }
+  d.append(el('div', { className:'body' }, title,
+    el('div', { className:'desc', textContent:r.description }),
+    el('div', { className:'meta' }, ico('pin', 14), el('span', { className:'t', textContent:zoneLabel(r) })),
+    el('div', { className:'meta' }, ico('clock', 14), el('span', { className:'t', textContent:fmtAgo(r.created_at) }))));
+  const side = el('div', { className:'side' }, el('span', { className:'chip ' + r.status, textContent:t(r.status) }));
+  if (r.votes_count) side.append(el('span', { className:'votes' }, ico('like', 14), el('span', { textContent:String(r.votes_count) })));
+  d.append(side);
+  d.onclick = () => openDetail(r); return d;
+}
+function renderChips(){
+  const box = $('chips'), sx = box.scrollLeft; box.innerHTML = '';
+  setTimeout(() => box.scrollLeft = sx, 0);
+  const mk = (k, label, ic) => { const b = el('button', { className:'pill' + (F.cat === k ? ' on' : '') }, ico(ic, 16), el('span', { textContent:label })); b.onclick = () => { F.cat = k; render(); }; box.append(b); };
+  mk('', t('all'), 'list'); CATS.forEach(([k]) => mk(k, t(k), k));
+}
+function renderToolbar(){
+  $('mMap').replaceChildren(ico('map', 17), el('span', { textContent:t('map') }));
+  $('mList').replaceChildren(ico('list', 17), el('span', { textContent:t('list') }));
+  $('zBtn').replaceChildren(ico('city', 17), el('span', { textContent:t('zones') }));
+  const n = (F.status ? 1 : 0) + (F.mine ? 1 : 0) + (F.sort !== 'recent' ? 1 : 0);
+  $('fBtn').replaceChildren(ico('filter', 17), el('span', { textContent:t('filters') }), ...(n ? [el('span', { className:'badge', textContent:String(n) })] : []));
+}
+function renderZoneBar(){
+  const z = $('zonebar'); z.hidden = !(F.commune || F.quartier); if (z.hidden) return;
+  const rows = all.filter(r => (!F.commune || norm(r.commune) === norm(F.commune)) && (!F.quartier || norm(r.quartier) === norm(F.quartier)));
+  const d = rows.filter(r => r.status === 'résolu').length;
+  z.innerHTML = ''; z.append(ico('pin', 20),
+    el('div', {}, el('b', { textContent:[F.commune, F.quartier].filter(Boolean).join(' › ') }), el('div', { className:'meta', textContent:t('zoneStats', { n:rows.length, d }) })));
+  const x = el('button', { innerHTML:icon('close', 16) }); x.onclick = () => { F.commune = F.quartier = ''; render(); }; z.append(x);
+}
+function renderLists(){
+  const a = filtered(), rec = $('recent'); rec.innerHTML = '';
+  if (!a.length) rec.append(el('p', { className:'meta', textContent:t('empty') })); else a.slice(0, 3).forEach(r => rec.append(card(r)));
+  const box = $('list'); box.innerHTML = '';
+  if (!a.length) box.append(el('p', { className:'meta', textContent:t('empty') }));
+  a.slice(0, shown).forEach(r => box.append(card(r)));
+  $('more').hidden = a.length <= shown;
+}
+function render(){ renderChips(); renderToolbar(); renderZoneBar(); renderLists(); syncMarkers(); }
+window.onLang = () => { render(); setLive(!$('live').classList.contains('off')); };
+$('more').onclick = () => { shown += 30; renderLists(); };
+$('q').oninput = e => { F.q = e.target.value; shown = 30; render(); };
+$('seeAll').onclick = () => setMode('list');
+$('mMap').onclick = () => setMode('map'); $('mList').onclick = () => setMode('list');
+function setMode(m){ mode = m; $('mMap').classList.toggle('on', m === 'map'); $('mList').classList.toggle('on', m === 'list'); $('viewMap').hidden = m !== 'map'; $('viewList').hidden = m !== 'list'; if (m === 'map') setTimeout(() => map.invalidateSize(), 50); }
+
+/* ---------- Carte ---------- */
+const map = L.map('map', { zoomControl:true }).setView([12.6392, -8.0029], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+const layer = L.layerGroup().addTo(map), markers = new Map();
+function syncMarkers(){
+  const a = filtered(), ids = new Set(a.map(r => r.id));
+  for (const [id, m] of markers) if (!ids.has(id)) { layer.removeLayer(m); markers.delete(id); }
+  a.forEach(r => {
+    const icon = L.divIcon({ html:pinHtml(r), className:'', iconSize:[34, 42], iconAnchor:[17, 40] });
+    let m = markers.get(r.id);
+    if (m) { m.setIcon(icon); m._r = r; }
+    else { m = L.marker([r.latitude, r.longitude], { icon }).addTo(layer); m._r = r; m.on('click', () => openDetail(m._r)); markers.set(r.id, m); }
+  });
+}
+function fitAll(){ const a = filtered(); if (!a.length) return; map.fitBounds(L.latLngBounds(a.map(r => [r.latitude, r.longitude])).pad(.2), { maxZoom:16 }); }
+function locate(){
+  if (!navigator.geolocation) return toast(t('gpsBad'));
+  navigator.geolocation.getCurrentPosition(p => {
+    me = { lat:p.coords.latitude, lng:p.coords.longitude };
+    if (meMarker) meMarker.setLatLng([me.lat, me.lng]); else meMarker = L.marker([me.lat, me.lng], { icon:L.divIcon({ html:'<div class="me-dot"></div>', className:'', iconSize:[16, 16] }), interactive:false }).addTo(map);
+    map.flyTo([me.lat, me.lng], 15); toast(t('located')); if (F.sort === 'near') render();
+  }, () => toast(t('gpsBad')), { enableHighAccuracy:true, timeout:15000 });
+}
+$('locBtn').onclick = () => { setMode('map'); locate(); };
+if (navigator.permissions) navigator.permissions.query({ name:'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
+
+/* ---------- Fiche d'un signalement ---------- */
+function openDetail(r){
+  sheet((s, close) => {
+    const col = (CAT[r.category] || CAT.Autre).c, ci = ico(r.category, 22); ci.style.color = col;
+    s.append(el('h3', { style:'display:flex;gap:8px;align-items:center' }, ci, el('span', { textContent:t(r.category) })));
+    const p = safePhoto(r.photo_url); if (p) s.append(el('img', { className:'photo-big', src:p, alt:'' }));
+    const chips = el('div', {}, el('span', { className:'chip ' + r.status, textContent:t(r.status) }));
+    if (r.priority === 'urgent') chips.append(el('span', { className:'chip nouveau', style:'margin-left:6px', textContent:t('urgentWord') }));
+    s.append(chips, el('p', { textContent:r.description, style:'overflow-wrap:anywhere;margin:10px 0 6px' }),
+      el('div', { className:'meta' }, ico('pin', 14), el('span', { textContent:zoneLabel(r) })),
+      el('div', { className:'meta' }, ico('clock', 14), el('span', { textContent:fmtAgo(r.created_at) })));
+    const vt = el('span'), vb = el('button', { className:'btn', style:'margin-top:12px' }, ico('like', 18), vt);
+    const setVt = () => vt.textContent = t('me2') + ' (' + r.votes_count + ')'; setVt();
+    vb.onclick = async () => {
+      const { error } = await sb.from('signalement_votes').insert({ signalement_id:r.id, device_id:deviceId });
+      if (error) return toast(error.code === '23505' ? t('already') : t('oops'));
+      r.votes_count++; setVt(); toast(t('voted'));
+    };
+    s.append(vb);
+    const tl = el('div', { className:'tl' }); s.append(el('div', { className:'sub', textContent:t('history'), style:'margin-top:14px' }), tl);
+    tl.append(el('div', { textContent:fmtAgo(r.created_at) + ' · ' + t('created') }));
+    sb.from('signalement_events').select('new_status,created_at').eq('signalement_id', r.id).order('created_at').then(({ data }) => (data || []).forEach(e => tl.append(el('div', { textContent:fmtAgo(e.created_at) + ' · ' + t(e.new_status) }))));
+    const act = el('div', { className:'actions' });
+    act.append(withIcon('button', 'share', t('share'), { className:'btn alt sm', onclick:() => shareWhatsApp(r) }),
+      withIcon('a', 'route', t('itinerary'), { className:'btn alt sm', target:'_blank', rel:'noopener', href:`https://www.google.com/maps/dir/?api=1&destination=${r.latitude},${r.longitude}` }),
+      withIcon('button', 'map', t('map'), { className:'btn alt sm', onclick:() => { close(); setMode('map'); map.flyTo([r.latitude, r.longitude], 17); } }),
+      withIcon('button', 'flag', t('abuse'), { className:'btn alt sm', style:'color:var(--red);border-color:var(--red)', onclick:() => { close(); openAbuse(r); } }));
+    s.append(act);
+    history.replaceState(null, '', '#s=' + r.id);
+  });
+}
+function openAbuse(r){
+  sheet((s, close) => {
+    s.append(el('h3', { textContent:t('abuse') }), el('p', { textContent:t('abuseWhy') }));
+    const sel = el('select'); [['faux','abuseFake'],['doublon','abuseDup'],['inapproprie','abuseBad'],['autre','abuseOther']].forEach(([v, k]) => sel.append(el('option', { value:v, textContent:t(k) })));
+    const go = el('button', { className:'btn red', style:'margin-top:12px', textContent:t('abuse') });
+    go.onclick = async () => { await sb.from('abus').insert({ signalement_id:r.id, device_id:deviceId, motif:sel.value }); toast(t('abuseSent')); close(); };
+    s.append(sel, go);
+  });
+}
+function openFromHash(){
+  const m = /^#s=([0-9a-f-]{36})$/.exec(location.hash); if (!m) return;
+  const r = all.find(x => x.id === m[1]);
+  if (r) { map.setView([r.latitude, r.longitude], 17); openDetail(r); }
+  else sb.from('signalements').select(SELECT).eq('id', m[1]).maybeSingle().then(({ data }) => { if (data) { all.unshift(data); render(); map.setView([data.latitude, data.longitude], 17); openDetail(data); } });
+}
+
+/* ---------- Filtres et zones ---------- */
+$('fBtn').onclick = () => sheet((s, close) => {
+  s.append(el('h3', { textContent:t('filters') }));
+  const group = (title, items, get, set) => {
+    if (title) s.append(el('div', { className:'sub', textContent:title, style:'margin:14px 0 6px' }));
+    const row = el('div', { style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px' });
+    items.forEach(([v, label]) => { const b = el('button', { className:'pill' + (get() === v ? ' on' : ''), textContent:label });
+      b.onclick = () => { set(v); row.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; row.append(b); });
+    s.append(row);
+  };
+  group(t('status'), [['', t('all')], ['nouveau', t('nouveau')], ['en_cours', t('en_cours')], ['résolu', t('résolu')]], () => F.status, v => F.status = v);
+  group(t('sort'), [['recent', t('sortRecent')], ['votes', t('sortVotes')], ['near', t('sortNear')]], () => F.sort, v => { F.sort = v; if (v === 'near' && !me) locate(); });
+  group(t('show'), [[false, t('all')], [true, t('mine')]], () => F.mine, v => F.mine = v);
+  const ok = el('button', { className:'btn', style:'margin-top:18px', textContent:t('apply') }); ok.onclick = () => { shown = 30; render(); close(); };
+  const rs = el('button', { className:'btn alt', style:'margin-top:8px', textContent:t('reset') }); rs.onclick = () => { Object.assign(F, { status:'', mine:false, sort:'recent' }); render(); close(); };
+  s.append(ok, rs);
+});
+$('zBtn').onclick = async () => {
+  const zones = await loadZones(), by = new Map();
+  zones.forEach(z => { const k = norm(z.commune); if (!by.has(k)) by.set(k, { name:z.commune, total:0, n:0, e:0, r:0, qs:[] });
+    const c = by.get(k); c.total += +z.total; c.n += +z.nouveau; c.e += +z.en_cours; c.r += +z.resolu; if (z.quartier) c.qs.push(z); });
+  sheet((s, close) => {
+    s.append(el('h3', { textContent:t('byCommune') }));
+    if (!by.size) s.append(el('p', { className:'meta', textContent:t('empty') }));
+    [...by.values()].sort((a, b) => b.total - a.total).forEach(c => {
+      const card = el('div', { className:'zone-card' }), h = el('div', { className:'h' }, ico('city', 20), el('b', { textContent:c.name }), el('span', { className:'meta', textContent:c.total + ' ' + t('reports') }));
+      h.onclick = () => { F.commune = c.name; F.quartier = ''; render(); fitAll(); close(); };
+      const pc = x => (c.total ? x / c.total * 100 : 0) + '%';
+      const bar = el('div', { className:'bar' }, el('i', { style:`width:${pc(c.n)};background:var(--st-nouveau)` }), el('i', { style:`width:${pc(c.e)};background:var(--st-en_cours)` }), el('i', { style:`width:${pc(c.r)};background:var(--st-resolu)` }));
+      card.append(h, bar, el('div', { className:'meta', textContent:`${c.r} ${t('done')} · ${c.n + c.e} ${t('open')}` }));
+      if (c.qs.length) { const q = el('div', { className:'qs', style:'margin-top:8px' });
+        c.qs.sort((a, b) => b.total - a.total).forEach(z => { const b = el('button', { textContent:z.quartier + ' (' + z.total + ')' }); b.onclick = () => { F.commune = c.name; F.quartier = z.quartier; render(); fitAll(); close(); }; q.append(b); }); card.append(q); }
+      s.append(card);
+    });
+  });
+};
+addEventListener('hashchange', openFromHash);
+
+/* ---------- Démarrage ---------- */
+setLive(false); render(); load(); flushQueue(load);
+</script>
+</body>
+</html>
