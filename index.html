@@ -78,6 +78,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;mar
     white-space: nowrap;
   }
 }
+.trackbar{margin:0 14px 12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.trackbar b{display:block;font-size:13px}.trackbar small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}.trackrow{display:flex;gap:7px;margin-top:8px}.trackrow input{min-width:0;flex:1;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:13px}.trackrow .btn{width:auto;flex:none;padding:8px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -94,6 +95,8 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;mar
     <button class="pill" id="fBtn"></button>
   </div>
   <div class="zonebar" id="zonebar" hidden></div>
+  <div class="trackbar" id="trackbar"><div><b>Suivre un signalement</b><small>Entrez la référence complète reçue après l’envoi.</small></div><div class="trackrow"><input id="trackCode" type="text" inputmode="text" autocomplete="off" placeholder="Référence du signalement"><button class="btn sm" id="trackBtn">Suivre</button></div></div>
+
 
   <section id="viewMap">
     <div id="map"></div>
@@ -256,9 +259,19 @@ function openDetail(r){
       r.votes_count++; setVt(); toast(t('voted'));
     };
     s.append(vb);
+    const refBox = el('div', { style:'margin-top:12px;padding:10px;background:var(--green-l);border-radius:10px' },
+      el('div', { className:'meta', textContent:'Référence de suivi à conserver' }),
+      el('div', { style:'font-size:12px;font-weight:800;overflow-wrap:anywhere;margin:4px 0 8px', textContent:r.id }),
+      el('button', { className:'btn alt sm', textContent:'Copier la référence', onclick:async()=>{ try{await navigator.clipboard.writeText(r.id);toast('Référence copiée. Conservez-la pour retrouver ce dossier.');}catch{toast('Sélectionnez et copiez la référence affichée.');} } }));
+    s.append(refBox);
     const tl = el('div', { className:'tl' }); s.append(el('div', { className:'sub', textContent:t('history'), style:'margin-top:14px' }), tl);
     tl.append(el('div', { textContent:fmtAgo(r.created_at) + ' · ' + t('created') }));
-    sb.from('signalement_events').select('new_status,created_at').eq('signalement_id', r.id).order('created_at').then(({ data }) => (data || []).forEach(e => tl.append(el('div', { textContent:fmtAgo(e.created_at) + ' · ' + t(e.new_status) }))));
+    sb.from('signalement_events').select('new_status,created_at,event_type,note,proof_photo_url').eq('signalement_id', r.id).order('created_at').then(({ data }) => (data || []).forEach(e => {
+       const label = ({verified:'Signalement vérifié',transmitted:'Transmis au service concerné',assigned:'Agent désigné',note:'Note de suivi',resolved:'Problème résolu',reopened:'Dossier rouvert',moderation:'Modération',status:t(e.new_status)})[e.event_type] || t(e.new_status);
+       const entry = el('div', {}, el('b', { textContent:fmtAgo(e.created_at) + ' · ' + label }), e.note ? el('p', { textContent:e.note, style:'margin:3px 0 5px;overflow-wrap:anywhere' }) : null);
+       const proof = safePhoto(e.proof_photo_url); if (proof) entry.append(el('a', { href:proof, target:'_blank', rel:'noopener', textContent:'Voir la photo de preuve', style:'display:inline-block;margin:2px 0 5px;color:var(--green);font-weight:700' }));
+       tl.append(entry);
+     }));
     const act = el('div', { className:'actions' });
     act.append(withIcon('button', 'share', t('share'), { className:'btn alt sm', onclick:() => shareWhatsApp(r) }),
       withIcon('a', 'route', t('itinerary'), { className:'btn alt sm', target:'_blank', rel:'noopener', href:`https://www.google.com/maps/dir/?api=1&destination=${r.latitude},${r.longitude}` }),
@@ -320,6 +333,12 @@ $('zBtn').onclick = async () => {
     });
   });
 };
+$('trackBtn').onclick = () => {
+  const code = $('trackCode').value.trim().replace(/^#?s=/,'');
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(code)) return toast('Saisissez la référence complète du signalement.');
+  location.hash = 's=' + code;
+};
+$('trackCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('trackBtn').click();});
 addEventListener('hashchange', openFromHash);
 
 /* ---------- Démarrage ---------- */
