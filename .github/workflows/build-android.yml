@@ -1,4 +1,4 @@
-name: Build Sahel Sense Android app
+name: Build Jamana Lakana Android app
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sahel-sense-android
+  group: jamana-lakana-android
   cancel-in-progress: true
 
 jobs:
@@ -61,7 +61,7 @@ jobs:
           cd android
           ./gradlew --no-daemon assembleDebug
           mkdir -p ../artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk ../artifacts/Sahel-Sense-Android-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../artifacts/Jamana-Lakana-Android-debug.apk
 
       - name: Publish installable APK
         uses: actions/upload-artifact@v4
