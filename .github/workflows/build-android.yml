@@ -66,7 +66,7 @@ jobs:
       - name: Publish installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: sahel-sense-android-apk
-          path: artifacts/Sahel-Sense-Android-debug.apk
+          name: jamana-lakana-android-apk
+          path: artifacts/Jamana-Lakana-Android-debug.apk
           if-no-files-found: error
           retention-days: 30
