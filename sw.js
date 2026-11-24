@@ -1,5 +1,5 @@
 /* Jamana Lakana – mode hors-ligne : garde l'application en cache, jamais les données Supabase */
-const CACHE = 'jamana-lakana-v1';
+const CACHE = 'jamana-lakana-v2';
 const SHELL = ['index.html', 'signaler.html', 'pilotage.html', 'app.js', 'style.css', 'manifest.webmanifest', 'manifest-admin.webmanifest', 'icon-192.png', 'icon-512.png'];
 const CDN = ['unpkg.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
