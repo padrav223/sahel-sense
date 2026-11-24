@@ -1,0 +1,72 @@
+name: Build Sahel Sense Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sahel-sense-android
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Prepare bundled application
+        run: |
+          mkdir -p www
+          cp index.html signaler.html pilotage.html app.js style.css sw.js manifest.webmanifest manifest-admin.webmanifest icon-192.png icon-512.png www/
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install --save-exact @capacitor/core@8.6.2 @capacitor/android@8.6.2
+          npm install --save-dev --save-exact @capacitor/cli@8.6.2
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Add device permissions
+        run: |
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />' android/app/src/main/AndroidManifest.xml
+
+      - name: Build Android APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk ../artifacts/Sahel-Sense-Android-debug.apk
+
+      - name: Publish installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahel-sense-android-apk
+          path: artifacts/Sahel-Sense-Android-debug.apk
+          if-no-files-found: error
+          retention-days: 30
