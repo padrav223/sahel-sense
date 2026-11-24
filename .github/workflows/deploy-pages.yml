@@ -27,6 +27,9 @@ jobs:
       - name: Check shared JavaScript syntax
         run: node --check app.js
 
+      - name: Check inline page scripts
+        run: node .github/scripts/check-inline-js.cjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
