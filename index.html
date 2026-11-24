@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5C45">
+<title>Sahel Sense – Signaler un problème</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--green:#1F5C45;--ochre:#C8782A;--sand:#FAF5EC;--ink:#26231E;--mute:#6F675B;--line:#E4DAC8;--red:#C0392B;--orange:#E08A1E;--ok:#2E8B57}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--sand);color:var(--ink);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1000}
+header h1{font-size:18px;margin:0;font-weight:700}
+header small{display:block;opacity:.8;font-size:12px}
+.lang{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:16px;padding:6px 12px;font-weight:600;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav button{flex:1;border:0;background:none;padding:10px 4px 8px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--green);font-weight:700}
+h2{font-size:15px;margin:16px 0 8px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--ink)}
+.cat span{display:block;font-size:26px;margin-bottom:2px}
+.cat.on{border-color:var(--green);background:#E8F2EC;font-weight:700}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:var(--green);color:#fff}
+.btn.alt{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn:disabled{opacity:.5}
+textarea,input[type=text],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.photo{display:flex;gap:10px;align-items:center}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+.gps{font-size:13px;color:var(--mute);margin-top:6px}
+.gps.ok{color:var(--ok);font-weight:600}.gps.bad{color:var(--red)}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;color:#fff}
+.nouveau{background:var(--red)}.en_cours{background:var(--orange)}.résolu{background:var(--ok)}
+#map{height:calc(100vh - 190px);min-height:320px;border-radius:12px;border:1px solid var(--line)}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;gap:10px}
+.item img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+.item p{margin:4px 0;font-size:14px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--mute)}
+.vote{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:14px;padding:4px 10px;font-size:12px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#26231E;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:3000;max-width:90%;text-align:center}
+.pending{background:#FFF3DC;border:1px solid #F0D49A;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.leaflet-popup-content img{width:100%;border-radius:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Sahel Sense</h1><small data-i18n="tag">Votre quartier, votre voix</small></div>
+  <button class="lang" id="langBtn">FR / BM</button>
+</header>
+<main>
+  <section class="tab on" id="tab-report">
+    <div id="pendingBox"></div>
+    <h2 data-i18n="s1">1. Quel problème ?</h2>
+    <div class="cats" id="cats"></div>
+
+    <h2 data-i18n="s2">2. Photo</h2>
+    <div class="box photo">
+      <img id="preview" alt="" hidden>
+      <div style="flex:1">
+        <input type="file" id="file" accept="image/*" capture="environment" hidden>
+        <button class="btn alt" id="photoBtn" data-i18n="takePhoto">📷 Prendre une photo</button>
+      </div>
+    </div>
+
+    <h2 data-i18n="s3">3. Position</h2>
+    <div class="box">
+      <button class="btn alt" id="gpsBtn" data-i18n="getGps">📍 Utiliser ma position</button>
+      <div class="gps" id="gpsInfo"></div>
+    </div>
+
+    <h2 data-i18n="s4">4. Détails</h2>
+    <textarea id="desc" maxlength="1000" data-ph="descPh" placeholder="Décrivez le problème (ex : le forage ne marche plus depuis 3 jours)"></textarea>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="commune" maxlength="80" data-ph="communePh" placeholder="Commune / quartier (facultatif)">
+    </div>
+    <label class="row" style="margin:10px 0"><input type="checkbox" id="urgent"> <span data-i18n="urgent">C'est urgent</span></label>
+
+    <button class="btn" id="sendBtn" data-i18n="send">Envoyer le signalement</button>
+  </section>
+
+  <section class="tab" id="tab-map"><div id="map"></div></section>
+
+  <section class="tab" id="tab-list">
+    <select id="filter" style="margin-bottom:10px"></select>
+    <div id="list"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="report" class="on"><span>➕</span><b data-i18n="navReport">Signaler</b></button>
+  <button data-tab="map"><span>🗺️</span><b data-i18n="navMap">Carte</b></button>
+  <button data-tab="list"><span>📋</span><b data-i18n="navList">Liste</b></button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SB = 'https://vjqhoqguwyfldfhkdlbb.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqcWhvcWd1d3lmbGRmaGtkbGJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjE0MDgsImV4cCI6MjExMTA5NzQwOH0.8TiCTJfyrsZUV3dIj5vRGkJweYVoOoythv63qRUvxBs';
+const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+const PHOTO_PREFIX = SB + '/storage/v1/object/public/photos/';
+
+// ---------- Langues (le bambara est partiel : à faire relire par un locuteur) ----------
+const FR = {
+  tag:'Votre quartier, votre voix', s1:'1. Quel problème ?', s2:'2. Photo', s3:'3. Position', s4:'4. Détails',
+  takePhoto:'📷 Prendre une photo', changePhoto:'📷 Changer la photo', getGps:'📍 Utiliser ma position', urgent:"C'est urgent",
+  send:'Envoyer le signalement', navReport:'Signaler', navMap:'Carte', navList:'Liste',
+  descPh:'Décrivez le problème (ex : le forage ne marche plus depuis 3 jours)', communePh:'Commune / quartier (facultatif)',
+  all:'Toutes les catégories', nouveau:'Nouveau', en_cours:'En cours', résolu:'Résolu',
+  Eau:'Eau', Forage:'Forage', Routes:'Route', 'Électricité':'Électricité', 'Éclairage':'Éclairage', 'Déchets':'Déchets', Inondations:'Inondation', Environnement:'Environnement', Autre:'Autre',
+  gpsWait:'Recherche de la position…', gpsOk:'Position trouvée (±{m} m)', gpsBad:"Position impossible. Activez le GPS et réessayez.",
+  needCat:'Choisissez un problème', needGps:'Ajoutez votre position', needDesc:'Ajoutez une courte description (3 lettres minimum)',
+  sent:'✅ Signalement envoyé, merci !', queued:'📴 Pas de réseau : enregistré, il sera envoyé automatiquement',
+  pending:'{n} signalement(s) en attente d’envoi', err:'Erreur : ', voted:'Vote pris en compte', already:'Vous avez déjà voté',
+  me2:'👍 Moi aussi', empty:'Aucun signalement pour le moment', sending:'Envoi…', oops:'Réseau indisponible'
+};
+const BM = { tag:'I la dugu, i la kan', navReport:'Ci', navMap:'Karti', navList:'Lisɛ', Eau:'Ji', Routes:'Sira', 'Électricité':'Kuran', 'Éclairage':'Yeelen', 'Déchets':'Nɔgɔ' };
+let lang = localStorage.getItem('lang') || 'fr';
+const t = k => (lang === 'bm' && BM[k]) || FR[k] || k;
+function applyLang(){
+  document.documentElement.lang = lang === 'bm' ? 'bm' : 'fr';
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
+  buildCats(); buildFilter(); renderList(); updatePhotoBtn(); updatePending();
+}
+document.getElementById('langBtn').onclick = () => { lang = lang === 'fr' ? 'bm' : 'fr'; localStorage.setItem('lang', lang); applyLang(); };
+
+// ---------- Utilitaires ----------
+const CATS = [['Eau','💧'],['Forage','🚰'],['Routes','🛣️'],['Électricité','⚡'],['Éclairage','💡'],['Déchets','🗑️'],['Inondations','🌊'],['Environnement','🌳'],['Autre','❓']];
+const EMOJI = Object.fromEntries(CATS);
+const COLORS = { nouveau:'#C0392B', en_cours:'#E08A1E', résolu:'#2E8B57' };
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+function toast(msg){ const d = el('div', { className:'toast', textContent:msg }); document.body.append(d); setTimeout(() => d.remove(), 3500); }
+const deviceId = (() => { let d = localStorage.getItem('device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('device', d); } return d; })();
+const safePhoto = u => (typeof u === 'string' && u.startsWith(PHOTO_PREFIX)) ? u : null;
+const fmtDate = s => new Date(s).toLocaleDateString(lang === 'bm' ? 'fr' : 'fr', { day:'numeric', month:'short' });
+
+// ---------- Onglets ----------
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + b.dataset.tab));
+  if (b.dataset.tab === 'map') { initMap(); setTimeout(() => map.invalidateSize(), 50); }
+  if (b.dataset.tab !== 'report') loadReports();
+});
+
+// ---------- Formulaire ----------
+let category = null, coords = null, photoBlob = null;
+function buildCats(){
+  const box = $('cats'); box.innerHTML = '';
+  CATS.forEach(([c, e]) => {
+    const b = el('button', { className:'cat' + (c === category ? ' on' : '') }, el('span', { textContent:e }), t(c));
+    b.onclick = () => { category = c; buildCats(); };
+    box.append(b);
+  });
+}
+function buildFilter(){
+  const f = $('filter'), cur = f.value; f.innerHTML = '';
+  f.append(el('option', { value:'', textContent:t('all') }));
+  CATS.forEach(([c, e]) => f.append(el('option', { value:c, textContent:e + ' ' + t(c) })));
+  f.value = cur; f.onchange = renderList;
+}
+function updatePhotoBtn(){ $('photoBtn').textContent = photoBlob ? t('changePhoto') : t('takePhoto'); }
+$('photoBtn').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { photoBlob = await compress(f); $('preview').src = URL.createObjectURL(photoBlob); $('preview').hidden = false; }
+  catch { toast(t('err') + 'photo'); }
+  updatePhotoBtn();
+};
+async function compress(file){
+  const bmp = await createImageBitmap(file);
+  let max = 1280, q = 0.75, blob;
+  for (let i = 0; i < 4; i++) {
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = el('canvas', { width:Math.round(bmp.width * s), height:Math.round(bmp.height * s) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if (blob.size < 900000) break;
+    max *= 0.8; q -= 0.1;
+  }
+  return blob;
+}
+function getGps(){
+  const info = $('gpsInfo'); info.className = 'gps'; info.textContent = t('gpsWait');
+  if (!navigator.geolocation) { info.className = 'gps bad'; info.textContent = t('gpsBad'); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    coords = { lat:p.coords.latitude, lng:p.coords.longitude };
+    info.className = 'gps ok'; info.textContent = t('gpsOk').replace('{m}', Math.round(p.coords.accuracy));
+  }, () => { coords = null; info.className = 'gps bad'; info.textContent = t('gpsBad'); },
+  { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+}
+$('gpsBtn').onclick = getGps;
+
+// ---------- Envoi + file d'attente hors-ligne (IndexedDB) ----------
+const db = new Promise((res, rej) => {
+  const r = indexedDB.open('sahel-sense', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('queue', { keyPath:'id' });
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const idb = async (mode, fn) => { const d = await db; return new Promise((res, rej) => { const tx = d.transaction('queue', mode); const out = fn(tx.objectStore('queue')); tx.oncomplete = () => res(out.result); tx.onerror = () => rej(tx.error); }); };
+const qAdd = item => idb('readwrite', s => s.put(item));
+const qDel = id => idb('readwrite', s => s.delete(id));
+const qAll = () => idb('readonly', s => s.getAll());
+
+class Fatal extends Error {}
+async function sendReport(item){
+  let photo_url = null;
+  if (item.blob) {
+    const path = new Date().getFullYear() + '/' + item.id + '.jpg';
+    const r = await fetch(SB + '/storage/v1/object/photos/' + path, { method:'POST', headers:{ ...H, 'Content-Type':'image/jpeg', 'x-upsert':'true' }, body:item.blob });
+    if (!r.ok && r.status !== 409) { if (r.status >= 400 && r.status < 500) throw new Fatal('photo ' + r.status); throw new Error('net'); }
+    photo_url = PHOTO_PREFIX + path;
+  }
+  const r = await fetch(SB + '/rest/v1/signalements', { method:'POST', headers:{ ...H, 'Content-Type':'application/json', Prefer:'return=minimal' }, body:JSON.stringify({ ...item.data, photo_url }) });
+  if (r.status === 409) return; // déjà envoyé
+  if (!r.ok) { if (r.status >= 400 && r.status < 500) throw new Fatal((await r.text()).slice(0, 120)); throw new Error('net'); }
+}
+$('sendBtn').onclick = async () => {
+  const description = $('desc').value.trim();
+  if (!category) return toast(t('needCat'));
+  if (!coords) return toast(t('needGps'));
+  if (description.length < 3) return toast(t('needDesc'));
+  const item = { id:crypto.randomUUID(), blob:photoBlob, data:{
+    id:null, category, description, latitude:coords.lat, longitude:coords.lng,
+    commune:$('commune').value.trim() || null, priority:$('urgent').checked ? 'urgent' : 'normal' } };
+  item.data.id = item.id;
+  $('sendBtn').disabled = true; $('sendBtn').textContent = t('sending');
+  try { await sendReport(item); toast(t('sent')); resetForm(); loadReports(true); }
+  catch (e) {
+    if (e instanceof Fatal) toast(t('err') + e.message);
+    else { await qAdd(item); toast(t('queued')); resetForm(); updatePending(); }
+  } finally { $('sendBtn').disabled = false; $('sendBtn').textContent = t('send'); }
+};
+function resetForm(){ category = null; photoBlob = null; $('desc').value = ''; $('commune').value = ''; $('urgent').checked = false; $('preview').hidden = true; $('file').value = ''; buildCats(); updatePhotoBtn(); }
+async function updatePending(){
+  const n = (await qAll()).length, box = $('pendingBox'); box.innerHTML = '';
+  if (n) box.append(el('div', { className:'pending', textContent:'📴 ' + t('pending').replace('{n}', n) }));
+}
+let flushing = false;
+async function flushQueue(){
+  if (flushing || !navigator.onLine) return; flushing = true;
+  try {
+    for (const item of await qAll()) {
+      try { await sendReport(item); await qDel(item.id); }
+      catch (e) { if (e instanceof Fatal) await qDel(item.id); else break; }
+    }
+  } finally { flushing = false; updatePending(); loadReports(true); }
+}
+addEventListener('online', flushQueue);
+
+// ---------- Lecture, liste, carte ----------
+let reports = [], map, layer, lastLoad = 0;
+async function loadReports(force){
+  if (!force && Date.now() - lastLoad < 15000) return;
+  try {
+    const r = await fetch(SB + '/rest/v1/signalements?select=id,category,description,latitude,longitude,commune,priority,status,photo_url,votes_count,created_at&order=created_at.desc&limit=300', { headers:H });
+    if (!r.ok) throw 0; reports = await r.json(); lastLoad = Date.now();
+    renderList(); renderMap();
+  } catch { if (force) toast(t('oops')); }
+}
+function renderList(){
+  const box = $('list'), f = $('filter').value; box.innerHTML = '';
+  const rows = reports.filter(r => !f || r.category === f);
+  if (!rows.length) { box.append(el('p', { className:'meta', textContent:t('empty') })); return; }
+  rows.forEach(r => box.append(card(r)));
+}
+function card(r){
+  const p = safePhoto(r.photo_url);
+  const body = el('div', { style:'flex:1;min-width:0' },
+    el('div', {}, el('span', { className:'chip ' + r.status, textContent:t(r.status) }), ' ', (EMOJI[r.category] || '') + ' ' + t(r.category), r.priority === 'urgent' || r.priority === 'critique' ? ' 🔥' : ''),
+    el('p', { textContent:r.description }),
+    el('div', { className:'meta', textContent:[r.commune, fmtDate(r.created_at)].filter(Boolean).join(' · ') }));
+  const vb = el('button', { className:'vote', textContent:t('me2') + ' (' + r.votes_count + ')' });
+  vb.onclick = () => vote(r, vb);
+  body.append(el('div', { style:'margin-top:6px' }, vb));
+  const d = el('div', { className:'item' });
+  if (p) d.append(el('img', { src:p, loading:'lazy', alt:'' }));
+  d.append(body); return d;
+}
+async function vote(r, btn){
+  try {
+    const res = await fetch(SB + '/rest/v1/signalement_votes', { method:'POST', headers:{ ...H, 'Content-Type':'application/json', Prefer:'return=minimal' }, body:JSON.stringify({ signalement_id:r.id, device_id:deviceId }) });
+    if (res.status === 409) return toast(t('already'));
+    if (!res.ok) throw 0;
+    r.votes_count++; btn.textContent = t('me2') + ' (' + r.votes_count + ')'; toast(t('voted'));
+  } catch { toast(t('oops')); }
+}
+function initMap(){
+  if (map) return;
+  map = L.map('map').setView([12.6392, -8.0029], 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+  layer = L.layerGroup().addTo(map); renderMap();
+}
+function renderMap(){
+  if (!map) return; layer.clearLayers();
+  reports.forEach(r => {
+    const m = L.circleMarker([r.latitude, r.longitude], { radius:9, color:'#fff', weight:2, fillColor:COLORS[r.status] || '#888', fillOpacity:.95 });
+    const wrap = el('div', {}, el('b', { textContent:(EMOJI[r.category] || '') + ' ' + t(r.category) + ' · ' + t(r.status) }), el('div', { textContent:r.description }));
+    const p = safePhoto(r.photo_url); if (p) wrap.append(el('img', { src:p, alt:'' }));
+    const vb = el('button', { className:'vote', style:'margin-top:6px', textContent:t('me2') + ' (' + r.votes_count + ')' }); vb.onclick = () => vote(r, vb);
+    wrap.append(vb); m.bindPopup(wrap); m.addTo(layer);
+  });
+}
+
+// ---------- Démarrage ----------
+applyLang(); getGps(); loadReports(true); flushQueue();
+</script>
+</body>
+</html>
