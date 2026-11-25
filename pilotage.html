@@ -198,16 +198,12 @@ $('reports').querySelectorAll('select[data-stage]').forEach(sel=>sel.addEventLis
 $('reports').querySelectorAll('select[data-assign]').forEach(sel=>sel.addEventListener('change',()=>assignReport(sel.dataset.assign,sel.value,sel)));
 $('reports').querySelectorAll('button[data-note]').forEach(btn=>btn.addEventListener('click',()=>addFollowup(btn.dataset.note,btn)));
 $('reports').querySelectorAll('button[data-moderate]').forEach(btn=>btn.addEventListener('click',()=>moderateReport(btn.dataset.moderate,btn.dataset.hidden==='true',btn)));}
-async function changeStatus(id,status,control){const old=records.find(r=>r.id===id);if(!old)return;control.disabled=true;const stage=status==='résolu'?'resolved':status==='en_cours'?'in_progress':'received';const {error}=await sb.from('signalements').update({status,workflow_stage:stage}).eq('id',id);if(error){alert('Modification non enregistrée : '+error.message);control.value=old.status;control.disabled=false;return;}await loadRecords().catch(e=>alert('Statut enregistré, mais actualisation impossible : '+e.message));}
+async function changeStatus(id,status,control){const old=records.find(r=>r.id===id);if(!old)return;control.disabled=true;const stage=status==='résolu'?'resolved':status==='en_cours'?'in_progress':'received';const {data,error}=await sb.rpc('update_signalement_workflow',{p_signalement_id:id,p_stage:stage,p_note:null});if(error||!data?.success){alert('Modification non enregistrée : '+(error?.message||'réponse invalide'));control.value=old.status;control.disabled=false;return;}await loadRecords().catch(e=>alert('Statut enregistré, mais actualisation impossible : '+e.message));}
 
 async function changeStage(id,stage,control){
- const r=records.find(x=>x.id===id);if(!r)return;const oldStage=r.workflow_stage,oldStatus=r.status;
- const nextStatus=stage==='resolved'?'résolu':stage==='in_progress'?'en_cours':stage==='received'?'nouveau':oldStatus;
- const {error}=await sb.from('signalements').update({workflow_stage:stage,status:nextStatus}).eq('id',id);
- if(error){control.value=oldStage;return alert('Étape non enregistrée : '+error.message);}
- const type=stage==='verified'?'verified':stage==='transmitted'?'transmitted':stage==='resolved'?'resolved':'status';
- const {error:eventError}=await sb.from('signalement_events').insert({signalement_id:id,old_status:oldStatus,new_status:nextStatus,changed_by:currentUser.id,event_type:type,note:'Étape mise à jour : '+(STAGE[stage]||stage)});
- if(eventError)alert('Étape enregistrée, mais journal non actualisé : '+eventError.message);
+ const r=records.find(x=>x.id===id);if(!r)return;const oldStage=r.workflow_stage;
+ const {data,error}=await sb.rpc('update_signalement_workflow',{p_signalement_id:id,p_stage:stage,p_note:null});
+ if(error||!data?.success){control.value=oldStage;return alert('Étape non enregistrée : '+(error?.message||'réponse invalide'));}
  await loadRecords();
 }
 async function assignReport(id,userId,control){
@@ -223,7 +219,7 @@ async function addFollowup(id,button){
  const save=async file=>{try{
    if(file&&(file.size>1048576||!['image/jpeg','image/png','image/webp'].includes(file.type)))throw new Error('La preuve doit être une image JPG, PNG ou WebP de 1 Mo maximum.');
    button.disabled=true;let proof=null;
-   if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path='evidence/'+id+'/'+crypto.randomUUID()+'.'+ext;const {error:upError}=await sb.storage.from('photos').upload(path,file,{contentType:file.type,upsert:false});if(upError)throw upError;proof=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;}
+   if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path='evidence/'+id+'/'+crypto.randomUUID()+'.'+ext;const {error:upError}=await sb.storage.from('staff-evidence').upload(path,file,{contentType:file.type,upsert:false});if(upError)throw upError;proof=path;}
    const r=records.find(x=>x.id===id);
    const {error}=await sb.from('signalement_events').insert({signalement_id:id,old_status:r?.status||'nouveau',new_status:r?.status||'nouveau',changed_by:currentUser.id,event_type:'note',note:note.trim(),proof_photo_url:proof});
    if(error)throw error;alert('Suivi ajouté au dossier.');await loadRecords();
