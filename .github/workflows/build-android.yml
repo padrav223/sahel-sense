@@ -1,4 +1,4 @@
-name: Build Jamana Lakana Android app
+name: Build Jamana Lakana — Citizen and Admin APKs
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -36,37 +36,56 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Prepare bundled application
+      - name: Build both Android applications
+        shell: bash
         run: |
-          mkdir -p www
-          cp index.html signaler.html pilotage.html app.js style.css sw.js manifest.webmanifest manifest-admin.webmanifest icon-192.png icon-512.png www/
+          set -euo pipefail
 
-      - name: Install Capacitor
-        run: |
-          npm init -y
-          npm install --save-exact @capacitor/core@8.6.2 @capacitor/android@8.6.2
-          npm install --save-dev --save-exact @capacitor/cli@8.6.2
+          build_app() {
+            local app_dir="$1"
+            local app_id="$2"
+            local app_name="$3"
+            local entry_file="$4"
 
-      - name: Generate Android project
-        run: |
-          npx cap add android
-          npx cap sync android
+            mkdir -p "$app_dir/www"
+            cp index.html signaler.html pilotage.html app.js style.css sw.js manifest.webmanifest manifest-admin.webmanifest icon-192.png icon-512.png "$app_dir/www/"
+            if [ "$entry_file" != "index.html" ]; then
+              cp "$entry_file" "$app_dir/www/index.html"
+            fi
 
-      - name: Add device permissions
-        run: |
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />' android/app/src/main/AndroidManifest.xml
+            cd "$app_dir"
+            npm init -y
+            npm install --save-exact @capacitor/core@8.6.2 @capacitor/android@8.6.2
+            npm install --save-dev --save-exact @capacitor/cli@8.6.2
 
-      - name: Build Android APK
-        run: |
-          cd android
-          ./gradlew --no-daemon assembleDebug
-          mkdir -p ../artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk ../artifacts/Jamana-Lakana-Android-debug.apk
+            cat > capacitor.config.json <<EOF
+          {
+            "appId": "$app_id",
+            "appName": "$app_name",
+            "webDir": "www",
+            "server": { "androidScheme": "https" }
+          }
+          EOF
 
-      - name: Publish installable APK
+            npx cap add android
+            npx cap sync android
+
+            sed -i '/<application/i\\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n    <uses-permission android:name="android.permission.CAMERA" />\\n    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+
+            cd android
+            ./gradlew --no-daemon assembleDebug
+            cd ../..
+            mkdir -p artifacts
+            cp "$app_dir/android/app/build/outputs/apk/debug/app-debug.apk" "artifacts/$app_name.apk"
+          }
+
+          build_app "citizen-build" "ml.jamana.lakana" "Jamana-Lakana-Citoyen" "index.html"
+          build_app "admin-build" "ml.jamana.lakana.admin" "Jamana-Lakana-Administration" "pilotage.html"
+
+      - name: Publish both installable APKs
         uses: actions/upload-artifact@v4
         with:
-          name: jamana-lakana-android-apk
-          path: artifacts/Jamana-Lakana-Android-debug.apk
+          name: jamana-lakana-two-apks
+          path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 30
