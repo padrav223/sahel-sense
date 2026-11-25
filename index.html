@@ -266,9 +266,11 @@ function renderDashboard(){
   $('mapCount').textContent=filtered().length.toLocaleString('fr-FR');
 }
 function fitNationalData(){
-  const a=filtered(); if(a.length<2) return;
+  const a=filtered(); if(!a.length) return;
+  if(a.length===1){ map.setView([a[0].latitude,a[0].longitude],11); return; }
   const bounds=L.latLngBounds(a.map(r=>[r.latitude,r.longitude]));
-  if(bounds.isValid()) map.fitBounds(bounds.pad(.24),{maxZoom:8});
+  const maxZoom = a.length > 20 ? 7 : a.length > 8 ? 8 : a.length > 3 ? 9 : 11;
+  if(bounds.isValid()) map.fitBounds(bounds.pad(a.length > 20 ? .35 : .22),{maxZoom});
 }
 window.onLang = () => { render(); setLive(!$('live').classList.contains('off')); };
 $('more').onclick = () => { shown += 30; renderLists(); };
@@ -291,7 +293,12 @@ function syncMarkers(){
     else { m = L.marker([r.latitude, r.longitude], { icon }).addTo(layer); m._r = r; m.on('click', () => openDetail(m._r)); markers.set(r.id, m); }
   });
 }
-function fitAll(){ const a = filtered(); if (!a.length) return; map.fitBounds(L.latLngBounds(a.map(r => [r.latitude, r.longitude])).pad(.2), { maxZoom:10 }); }
+function fitAll(){
+  const a=filtered(); if(!a.length) return;
+  if(a.length===1){map.setView([a[0].latitude,a[0].longitude],11);return;}
+  const maxZoom=a.length>20?7:a.length>8?8:a.length>3?9:11;
+  map.fitBounds(L.latLngBounds(a.map(r=>[r.latitude,r.longitude])).pad(a.length>20?.35:.2),{maxZoom});
+}
 function locate(){
   if (!navigator.geolocation) return toast(t('gpsBad'));
   navigator.geolocation.getCurrentPosition(p => {
