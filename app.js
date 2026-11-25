@@ -204,6 +204,56 @@ async function flushQueue(cb){
   finally { flushing = false; if (cb) cb(); }
 }
 
+
+/* ---------- Mesure d'usage anonyme, compatible hors-ligne ---------- */
+const USAGE_QUEUE_KEY = 'jamana_usage_queue_v1';
+const USAGE_DAY_KEY = 'jamana_usage_day_v1';
+const APP_VERSION = '2.0.9';
+function usagePlatform(){
+  try {
+    const p = window.Capacitor && typeof window.Capacitor.getPlatform === 'function' ? window.Capacitor.getPlatform() : '';
+    if (p === 'android' || p === 'ios') return p;
+  } catch {}
+  const ua = navigator.userAgent || '';
+  return /Android/i.test(ua) ? 'android' : (/iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'web');
+}
+function readUsageQueue(){
+  try { const q = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || '[]'); return Array.isArray(q) ? q : []; }
+  catch { return []; }
+}
+function saveUsageQueue(q){ try { localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(q.slice(-45))); } catch {} }
+async function flushUsageQueue(){
+  if (!navigator.onLine) return;
+  const queue = readUsageQueue();
+  const remaining = [];
+  for (const event of queue) {
+    try {
+      const { error } = await sb.from('app_user_activity').insert(event);
+      if (error && error.code !== '23505') { remaining.push(event); break; }
+    } catch { remaining.push(event); break; }
+  }
+  saveUsageQueue(remaining);
+}
+function recordDailyUsage(){
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const queue = readUsageQueue();
+  if (localStorage.getItem(USAGE_DAY_KEY) !== day) {
+    queue.push({
+      device_id: deviceId,
+      activity_day: day,
+      occurred_at: now.toISOString(),
+      app_version: APP_VERSION,
+      platform: usagePlatform()
+    });
+    saveUsageQueue(queue);
+    localStorage.setItem(USAGE_DAY_KEY, day);
+  }
+  flushUsageQueue();
+}
+addEventListener('online', flushUsageQueue);
+recordDailyUsage();
+
 /* ---------- Application installable + hors-ligne ---------- */
 const isNativeContainer = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 if (!isNativeContainer && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
