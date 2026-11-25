@@ -86,15 +86,16 @@ const FR = {
   info4: 'En cas d’urgence vitale, appelez les secours (police 17, pompiers 18, SAMU 15).',
   install: 'Astuce : ajoutez l’application à votre écran d’accueil depuis le menu du navigateur.'
 };
-const BM = { tag: 'Jamana Lakana', Eau: 'Ji', Routes: 'Sira', 'Électricité': 'Kuran', 'Éclairage': 'Yeelen', 'Déchets': 'Nɔgɔ' };
-let lang = localStorage.getItem('lang') || 'fr';
-const t = (k, v) => { let s = (lang === 'bm' && BM[k]) || FR[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
+// Le mode bambara reste masqué tant que toutes les pages et tous les messages ne sont pas traduits et relus.
+if (localStorage.getItem('lang') !== 'fr') localStorage.setItem('lang', 'fr');
+let lang = 'fr';
+const t = (k, v) => { let s = FR[k] || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
 function applyI18n(root = document){
   root.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   root.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
-  document.documentElement.lang = lang === 'bm' ? 'bm' : 'fr';
+  document.documentElement.lang = 'fr';
 }
-function setLang(l){ lang = l; localStorage.setItem('lang', l); document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); applyI18n(); if (window.onLang) window.onLang(); }
+function setLang(l){ if (l !== 'fr') return; lang = 'fr'; localStorage.setItem('lang', 'fr'); document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === 'fr')); applyI18n(); if (window.onLang) window.onLang(); }
 
 /* ---------- Données de base ---------- */
 const CATS = [['Eau','#1E88E5'],['Forage','#00897B'],['Routes','#C62828'],['Électricité','#E69500'],['Éclairage','#EF6C00'],['Déchets','#2E7D32'],['Inondations','#1565C0'],['Environnement','#43A047'],['Autre','#607D8B']];
@@ -137,7 +138,7 @@ function pinHtml(r){
 const LOGO = `<svg class="logo" viewBox="0 0 60 72"><defs><clipPath id="pc"><path d="M30 3C15.5 3 5 13.5 5 27c0 18 25 42 25 42s25-24 25-42C55 13.5 44.5 3 30 3z"/></clipPath></defs><g clip-path="url(#pc)"><rect x="0" width="20" height="72" fill="#14B53A"/><rect x="20" width="20" height="72" fill="#FCD116"/><rect x="40" width="20" height="72" fill="#CE1126"/></g><circle cx="30" cy="27" r="15" fill="#fff"/><path d="M30 14c-6 8-9 12-9 17a9 9 0 0018 0c0-5-3-9-9-17z" fill="#12703A"/></svg>`;
 function chrome(active){
   $('top').innerHTML = `<div class="row">${LOGO}<div class="brand"><b>Jamana <i>Lakana</i></b><small data-i18n="tag"></small></div>
-    <div class="lang"><button data-l="fr">FR</button><button data-l="bm">BM</button></div></div><div class="stripe"></div>`;
+    <div class="lang"><button data-l="fr" class="on" aria-label="Français">FR</button></div></div><div class="stripe"></div>`;
   $('top').querySelectorAll('.lang button').forEach(b => { b.onclick = () => setLang(b.dataset.l); b.classList.toggle('on', b.dataset.l === lang); });
   $('nav').className = 'nav';
   $('nav').innerHTML = `<a href="index.html" class="${active === 'view' ? 'on' : ''}">${icon('map', 24)}<b data-i18n="navView"></b></a>
