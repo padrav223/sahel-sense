@@ -121,3 +121,11 @@ jobs:
           path: artifacts/Jamana-Lakana-Citoyen.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Store admin APK separately (not published as a Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: jamana-lakana-admin-private
+          path: artifacts/Jamana-Lakana-Administration.apk
+          if-no-files-found: error
+          retention-days: 7
