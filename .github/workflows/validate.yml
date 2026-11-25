@@ -1,0 +1,20 @@
+name: Validate Jamana Lakana
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check shared JavaScript
+        run: node --check app.js
+      - name: Check inline page scripts
+        run: node .github/scripts/check-inline-js.cjs
