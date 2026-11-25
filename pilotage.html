@@ -91,6 +91,19 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efe7 0,transparent 30%),var
 .btn{border-radius:11px}
 @media(max-width:600px){.welcome{padding:18px}.national-map-panel{padding:13px!important}#opsMap{height:350px}.kpi strong{font-size:29px}}
 
+
+.usage-panel{margin-bottom:18px}
+.usage-kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px}
+.usage-kpis .kpi{box-shadow:none;background:#fbfcfa}
+.usage-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:150px;padding:12px 4px 0;border-top:1px solid var(--line)}
+.usage-day{display:grid;grid-template-rows:112px auto;gap:7px;min-width:0;text-align:center;color:var(--muted);font-size:10px}
+.usage-track{height:112px;display:flex;align-items:end;justify-content:center;background:#f2f5f1;border-radius:9px 9px 4px 4px;overflow:hidden}
+.usage-bar{width:min(30px,70%);min-height:3px;background:linear-gradient(180deg,#d7b35d,#17634a);border-radius:7px 7px 0 0;position:relative}
+.usage-bar b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink)}
+.usage-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}
+@media(max-width:900px){.usage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.usage-chart{gap:5px}.usage-day{font-size:9px}.usage-kpis .kpi{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -121,6 +134,22 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efe7 0,transparent 30%),var
       <article class="kpi"><div class="kpi-head"><span>À traiter</span><span class="kpi-icon">◷</span></div><strong id="kNew">—</strong><small>Nouveaux signalements</small></article>
       <article class="kpi"><div class="kpi-head"><span>En intervention</span><span class="kpi-icon">⌁</span></div><strong id="kProgress">—</strong><small>Dossiers en cours</small></article>
       <article class="kpi"><div class="kpi-head"><span>Résolus</span><span class="kpi-icon">✓</span></div><strong id="kResolved">—</strong><small>Problèmes clôturés</small></article>
+    </section>
+    <section class="panel usage-panel" id="usagePanel">
+      <div class="panel-title">
+        <div><div class="eyebrow">AUDIENCE & ADOPTION</div><h2>Utilisation réelle de l’application</h2></div>
+        <button class="btn secondary" id="usageRefreshBtn" type="button">↻ Actualiser</button>
+      </div>
+      <section class="kpis usage-kpis">
+        <article class="kpi"><div class="kpi-head"><span>Installations suivies</span><span class="kpi-icon">◉</span></div><strong id="usageTotalDevices">—</strong><small>Appareils distincts ayant ouvert l’application</small></article>
+        <article class="kpi"><div class="kpi-head"><span>Actifs aujourd’hui</span><span class="kpi-icon">●</span></div><strong id="usageToday">—</strong><small>Appareils actifs sur la journée</small></article>
+        <article class="kpi"><div class="kpi-head"><span>Actifs sur 7 jours</span><span class="kpi-icon">◷</span></div><strong id="usage7Days">—</strong><small>Appareils distincts cette semaine</small></article>
+        <article class="kpi"><div class="kpi-head"><span>Actifs sur 30 jours</span><span class="kpi-icon">▦</span></div><strong id="usage30Days">—</strong><small>Appareils distincts ce mois</small></article>
+      </section>
+      <div class="panel-title"><h2>Activité quotidienne · 7 derniers jours</h2><small>Appareils distincts par jour</small></div>
+      <div class="usage-chart" id="usageChart"><div class="empty">Chargement des statistiques…</div></div>
+      <div class="usage-foot"><span id="usageLastActivity">Dernière activité : —</span><span id="usageUpdatedAt">Statistiques non actualisées</span></div>
+      <p class="footnote">Mesure anonyme par installation : aucun nom, numéro de téléphone, adresse IP ou position précise n’est collecté pour ces statistiques. Un appareil n’est pas nécessairement une personne.</p>
     </section>
     <section class="panel national-map-panel">
       <div class="panel-title"><div><div class="eyebrow">CARTOGRAPHIE OPÉRATIONNELLE</div><h2>Situation géographique nationale</h2></div><small id="opsMapCount">0 point</small></div>
@@ -180,7 +209,36 @@ function printReport(){
 }
 function exportCsv(){const rows=[['ID','Catégorie','Description','Commune','Quartier','Priorité','Statut','Étape','Latitude','Longitude','Créé le'],...filtered().map(r=>[r.id,r.category,r.description,r.commune,r.quartier,r.priority,r.status,r.workflow_stage,r.latitude,r.longitude,r.created_at])];const blob=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sahel-sense-signalements.csv';a.click();URL.revokeObjectURL(url);}
 async function authenticate(email,password){const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;const {data:profile,error:profileError}=await sb.from('staff').select('user_id,full_name,phone,organisation,commune,role,active').eq('user_id',currentUser.id).maybeSingle();if(profileError)throw profileError;if(!profile||!profile.active){await sb.auth.signOut();currentUser=null;throw new Error('Ce compte ne dispose pas d’une habilitation active. Contactez l’administrateur de la plateforme.');}staffProfile=profile;}
-async function openApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=staffProfile.full_name||currentUser.email;$('userRole').textContent=roleLabel(staffProfile.role)+(staffProfile.commune?' · '+staffProfile.commune:'');await loadStaff();initOpsMap();await loadRecords();startAdminRealtime();}
+
+async function loadUsageStats(){
+ const panel=$('usagePanel');
+ if(!['admin','superviseur'].includes(staffProfile?.role)){panel.classList.add('hidden');return;}
+ panel.classList.remove('hidden');
+ $('usageUpdatedAt').textContent='Actualisation des statistiques…';
+ const {data,error}=await sb.rpc('get_app_usage_stats');
+ if(error)throw error;
+ const s=Array.isArray(data)?data[0]:data;
+ if(!s)throw new Error('Aucune statistique retournée.');
+ $('usageTotalDevices').textContent=Number(s.total_devices||0).toLocaleString('fr-FR');
+ $('usageToday').textContent=Number(s.active_today||0).toLocaleString('fr-FR');
+ $('usage7Days').textContent=Number(s.active_7_days||0).toLocaleString('fr-FR');
+ $('usage30Days').textContent=Number(s.active_30_days||0).toLocaleString('fr-FR');
+ $('usageLastActivity').textContent='Dernière activité : '+(s.last_activity_at?dateLabel(s.last_activity_at):'aucune pour le moment');
+ $('usageUpdatedAt').textContent='Mis à jour le '+dateLabel(new Date().toISOString());
+ const counts=new Map((Array.isArray(s.daily_active)?s.daily_active:[]).map(x=>[x.date,Number(x.active||0)]));
+ const days=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-i);const key=d.toISOString().slice(0,10);days.push({key,label:new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',timeZone:'UTC'}).format(d),count:counts.get(key)||0});}
+ const max=Math.max(1,...days.map(d=>d.count));
+ const chart=$('usageChart');chart.replaceChildren();
+ days.forEach(d=>{
+   const day=document.createElement('div');day.className='usage-day';
+   const track=document.createElement('div');track.className='usage-track';
+   const bar=document.createElement('div');bar.className='usage-bar';bar.style.height=Math.max(3,d.count/max*88)+'px';
+   const n=document.createElement('b');n.textContent=String(d.count);bar.append(n);track.append(bar);
+   const label=document.createElement('span');label.textContent=d.label;day.append(track,label);chart.append(day);
+ });
+}
+async function openApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=staffProfile.full_name||currentUser.email;$('userRole').textContent=roleLabel(staffProfile.role)+(staffProfile.commune?' · '+staffProfile.commune:'');await loadStaff();initOpsMap();await loadRecords();await loadUsageStats().catch(e=>{console.warn('Statistiques utilisateurs indisponibles',e);$('usageUpdatedAt').textContent='Statistiques indisponibles : '+e.message;});startAdminRealtime();}
 function initOpsMap(){
   if(opsMap||!window.L)return;
   opsMap=L.map('opsMap',{zoomControl:true}).setView([17,-3.5],5.4);
@@ -207,6 +265,9 @@ function startAdminRealtime(){
   adminChannel=sb.channel('jamana-admin-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'signalements'},()=>{
       clearTimeout(adminReloadTimer);adminReloadTimer=setTimeout(()=>loadRecords().catch(e=>showNotice(e.message,true)),500);
+    })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'app_user_activity'},()=>{
+      clearTimeout(adminReloadTimer);adminReloadTimer=setTimeout(()=>loadUsageStats().catch(e=>console.warn('Actualisation audience impossible',e)),700);
     }).subscribe();
 }
 async function loadRecords(){ $('reports').innerHTML='<div class="empty">Actualisation des données…</div>';const {data,error}=await sb.from('signalements').select('id,category,description,latitude,longitude,commune,quartier,priority,status,photo_url,votes_count,created_at,workflow_stage,assigned_to,updated_at,resolution_note,hidden').order('created_at',{ascending:false}).limit(1500);if(error)throw error;records=data||[];render();$('updatedAt').textContent='Données actualisées le '+dateLabel(new Date().toISOString());}
@@ -254,7 +315,7 @@ async function addFollowup(id,button){
 async function moderateReport(id,hide,button){if(staffProfile?.role!=='admin')return alert('Action réservée à l’administrateur.');if(!records.some(r=>r.id===id))return;const reason=prompt(hide?'Motif de suppression (obligatoire) :':'Motif de restauration (obligatoire) :');if(reason===null)return;if(reason.trim().length<3)return alert('Veuillez saisir un motif d’au moins 3 caractères.');if(!confirm(hide?'Ce signalement sera retiré de l’espace public et placé dans la corbeille. Il restera récupérable. Continuer ?':'Ce signalement sera de nouveau visible par les citoyens. Continuer ?'))return;button.disabled=true;const {data,error}=await sb.rpc('moderate_signalement',{p_signalement_id:id,p_hide:hide,p_reason:reason.trim()});if(error||!data?.success){button.disabled=false;return alert('Opération refusée : '+(error?.message||'réponse invalide.'));}await loadRecords();alert(hide?'Signalement supprimé de l’espace public et conservé dans la corbeille.':'Signalement restauré et de nouveau visible.');}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();setBusy(true);$('loginNotice').classList.add('hidden');try{await authenticate($('email').value.trim(),$('password').value);await openApp();}catch(error){showNotice(error.message||'Connexion impossible. Vérifiez vos identifiants.',true);}finally{setBusy(false);}});
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();currentUser=null;staffProfile=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('password').value='';};
-$('refreshBtn').onclick=()=>loadRecords().catch(e=>alert('Actualisation impossible : '+e.message));$('exportBtn').onclick=exportCsv;$('pdfBtn').onclick=printReport;$('publishAlertBtn').onclick=()=>publishAlert();['search','statusFilter','priorityFilter','visibilityFilter','stageFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('refreshBtn').onclick=()=>Promise.all([loadRecords(),loadUsageStats()]).catch(e=>alert('Actualisation impossible : '+e.message));$('usageRefreshBtn').onclick=()=>loadUsageStats().catch(e=>alert('Statistiques indisponibles : '+e.message));$('exportBtn').onclick=exportCsv;$('pdfBtn').onclick=printReport;$('publishAlertBtn').onclick=()=>publishAlert();['search','statusFilter','priorityFilter','visibilityFilter','stageFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.add('ready');});$('installBtn').onclick=async()=>{if(!installPrompt){alert('Sur Android : ouvrez le menu ⋮ de Chrome puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.remove('ready');};const isNativeAdminShell=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());if(!isNativeAdminShell&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 sb.auth.getSession().then(async({data,error})=>{if(error||!data.session)return;try{currentUser=data.session.user;const {data:profile,error:profileError}=await sb.from('staff').select('user_id,full_name,phone,organisation,commune,role,active').eq('user_id',currentUser.id).maybeSingle();if(profileError)throw profileError;if(!profile||!profile.active){await sb.auth.signOut();return;}staffProfile=profile;await openApp();}catch(e){showNotice(e.message||'Session non autorisée.',true);}});
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&!session){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}});
