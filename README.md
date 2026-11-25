@@ -7,6 +7,9 @@ Jamana Lakana est une plateforme citoyenne de signalement et de suivi des probl�
 - **Nouveau signalement** — `signaler.html` : catégorie, photo, GPS, commune/quartier, signalement hors ligne.
 - **Centre de pilotage** — `pilotage.html` : connexion du personnel habilité, indicateurs, priorités, registre filtrable, mise à jour des statuts et export CSV.
 
+
+- **Alertes géolocalisées** — le personnel habilité peut publier une alerte limitée à une commune ; les citoyens peuvent activer les notifications de zone dans le navigateur. Les notifications locales sont reçues lorsque l’application est ouverte.
+
 ## Technologies
 - HTML, CSS et JavaScript sans étape de compilation.
 - Supabase : PostgreSQL, Auth, Storage et Realtime.
