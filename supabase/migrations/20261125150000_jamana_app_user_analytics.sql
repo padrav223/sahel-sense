@@ -92,3 +92,6 @@ $function$;
 
 revoke all on function public.get_app_usage_stats() from public, anon;
 grant execute on function public.get_app_usage_stats() to authenticated;
+
+-- Enable live audience refresh in the admin dashboard.
+alter publication supabase_realtime add table public.app_user_activity;
