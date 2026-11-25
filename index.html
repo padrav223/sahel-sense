@@ -130,12 +130,6 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 <body>
 <header id="top" class="top"></header>
 <main>
-  <section class="command-head compact-head">
-    <div class="command-title">Les préoccupations locales, <em>rendues visibles.</em></div>
-    <div class="stats-grid" hidden>
-      <strong id="dashTotal">—</strong><strong id="dashOpen">—</strong><strong id="dashResolved">—</strong><strong id="dashUrgent">—</strong>
-    </div>
-  </section>
   <div class="map-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Carte des signalements partagés</h2></div><span class="map-live"><i></i> Flux citoyen</span></div>
   <div class="searchrow">
     <div class="sbox"><span class="ic" id="sIc"></span><input type="search" id="q" data-ph="search" autocomplete="off"></div>
@@ -146,6 +140,12 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
     <div class="panel">
       <div class="head"><div><span class="eyebrow">ACTIVITÉ DU TERRITOIRE</span><h2 data-i18n="recent"></h2></div><span class="live off" id="live"><i></i><span id="liveTxt"></span></span><a id="seeAll" data-i18n="seeAll"></a></div>
       <div id="recent"></div>
+    </div>
+  </section>
+  <section class="command-head compact-head">
+    <div class="command-title">Les préoccupations locales, <em>rendues visibles.</em></div>
+    <div class="stats-grid" hidden>
+      <strong id="dashTotal">—</strong><strong id="dashOpen">—</strong><strong id="dashResolved">—</strong><strong id="dashUrgent">—</strong>
     </div>
   </section>
   <div class="map-tools"><div class="scroll-x" id="chips"></div><div class="toolbar"><div class="seg"><button id="mMap" class="on"></button><button id="mList"></button></div><button class="pill" id="zBtn"></button><button class="pill" id="fBtn"></button></div></div>
