@@ -28,6 +28,13 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));max-width:760px;mar
 .zonebar{margin:0 14px 10px;background:var(--green-l);border-radius:12px;padding:9px 12px;display:flex;gap:10px;align-items:center;color:var(--green-d)}
 .zonebar b{display:block;font-size:14px}
 .zonebar button{margin-left:auto;border:0;background:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex:none}
+.alerts-banner{display:grid;gap:8px;margin:0 14px 10px}
+.alert-card{background:#fff8e7;border:1px solid #f0d79a;border-left:4px solid #c18a20;border-radius:12px;padding:10px 12px}
+.alert-card.urgent{background:#fff0f0;border-color:#efc0c0;border-left-color:#c44747}
+.alert-card b{display:block;font-size:13px}.alert-card p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:#526157}
+.alert-card small{display:block;margin-top:5px;color:#66746b;font-size:11px}
+.zonebar .alert-subscribe{margin-left:auto;width:auto;height:auto;border-radius:18px;padding:7px 10px;background:#fff;color:var(--green);font-weight:800;font-size:11px;white-space:nowrap}
+.zonebar .zone-clear{margin-left:0}
 .panel{background:#fff;border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:500;padding:14px 14px 4px;box-shadow:0 -4px 16px rgba(16,40,28,.08)}
 .head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .head h2{margin:0;font-size:16.5px}
@@ -148,6 +155,7 @@ main{max-width:100%;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
       <strong id="dashTotal">—</strong><strong id="dashOpen">—</strong><strong id="dashResolved">—</strong><strong id="dashUrgent">—</strong>
     </div>
   </section>
+  <div class="alerts-banner" id="alertsBanner" hidden aria-live="polite"></div>
   <div class="map-tools"><div class="scroll-x" id="chips"></div><div class="toolbar"><div class="seg"><button id="mMap" class="on"></button><button id="mList"></button></div><button class="pill" id="zBtn"></button><button class="pill" id="fBtn"></button></div></div>
   <div class="zonebar" id="zonebar" hidden></div>
   <section id="viewList" hidden><div class="list" id="list"></div><button class="btn alt more" id="more" hidden data-i18n="seeAll"></button></section>
@@ -244,7 +252,44 @@ function renderZoneBar(){
   const d = rows.filter(r => r.status === 'résolu').length;
   z.innerHTML = ''; z.append(ico('pin', 20),
     el('div', {}, el('b', { textContent:[F.commune, F.quartier].filter(Boolean).join(' › ') }), el('div', { className:'meta', textContent:t('zoneStats', { n:rows.length, d }) })));
-  const x = el('button', { innerHTML:icon('close', 16) }); x.onclick = () => { F.commune = F.quartier = ''; render(); }; z.append(x);
+  const saved = (()=>{try{return JSON.parse(localStorage.getItem('jamana-alert-zone')||'null')}catch{return null}})();
+  const active = saved && norm(saved.commune)===norm(F.commune) && norm(saved.quartier||'')===norm(F.quartier||'');
+  const subscribe = el('button', { className:'alert-subscribe', textContent:active?'Alertes activées':'M’alerter dans cette zone', onclick:subscribeToZone });
+  z.append(subscribe);
+  const x = el('button', { className:'zone-clear', innerHTML:icon('close', 16) }); x.onclick = () => { F.commune = F.quartier = ''; render(); }; z.append(x);
+}
+async function subscribeToZone(){
+  if(!F.commune)return toast('Choisissez d’abord une commune ou une zone.');
+  if(!('Notification' in window))return toast('Les notifications ne sont pas disponibles sur ce navigateur.');
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted')return toast('Autorisez les notifications dans les réglages du navigateur.');
+  localStorage.setItem('jamana-alert-zone',JSON.stringify({commune:F.commune,quartier:F.quartier||''}));
+  renderZoneBar();toast('Alertes activées pour cette zone lorsque Jamana Lakana est ouvert.');
+}
+function renderAlerts(rows){
+  const box=$('alertsBanner');if(!box)return;box.replaceChildren();
+  const list=(rows||[]).filter(a=>!F.commune||norm(a.commune)===norm(F.commune)).filter(a=>!F.quartier||!a.quartier||norm(a.quartier)===norm(F.quartier)).slice(0,3);
+  box.hidden=!list.length;
+  list.forEach(a=>{const card=el('article',{className:'alert-card'+(a.severity==='urgent'?' urgent':'')});
+    card.append(el('b',{textContent:a.title}),el('p',{textContent:a.body}),el('small',{textContent:[a.commune,a.quartier,a.severity==='urgent'?'Alerte urgente':a.severity==='important'?'Information importante':'Information'].filter(Boolean).join(' · ')}));
+    box.append(card);
+  });
+}
+async function loadAlerts(){
+  const now=new Date().toISOString();
+  const {data,error}=await sb.from('alerts').select('id,title,body,commune,quartier,severity,starts_at,expires_at,created_at').eq('active',true).lte('starts_at',now).or('expires_at.is.null,expires_at.gt.'+now).order('created_at',{ascending:false}).limit(20);
+  if(error){console.warn('Chargement des alertes impossible',error);return;}
+  renderAlerts(data||[]);
+}
+function watchAlerts(){
+  sb.channel('jamana-alerts-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'alerts'},payload=>{
+    const a=payload.new;if(!a||a.active!==true)return;loadAlerts();
+    let area=null;try{area=JSON.parse(localStorage.getItem('jamana-alert-zone')||'null')}catch{}
+    if(area&&norm(area.commune)===norm(a.commune)&&(!area.quartier||!a.quartier||norm(area.quartier)===norm(a.quartier))&&'Notification'in window&&Notification.permission==='granted'){
+      try{new Notification('Jamana Lakana · '+a.title,{body:a.body,tag:a.id});}catch{}
+    }
+  }).subscribe();
 }
 function renderLists(){
   const a = filtered(), rec = $('recent'); rec.innerHTML = '';
@@ -413,7 +458,7 @@ $('trackCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('trackBtn').c
 addEventListener('hashchange', openFromHash);
 
 /* ---------- Démarrage ---------- */
-setLive(false); render(); load(); flushQueue(load);
+setLive(false); render(); load(); loadAlerts(); watchAlerts(); flushQueue(load);
 </script>
 </body>
 </html>
