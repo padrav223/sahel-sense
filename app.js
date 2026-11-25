@@ -81,7 +81,7 @@ const FR = {
   phrases_Autre: [],
   infoTitle: 'À propos de Jamana Lakana',
   info1: 'Jamana Lakana est une plateforme citoyenne gratuite : signalez un problème (eau, forage, route, électricité, déchets…) avec une photo et votre position. Les habitants peuvent suivre les signalements de leur commune et de leur quartier.',
-  info2: 'Aucun compte n’est demandé et votre nom n’est jamais publié. Évitez de photographier des visages.',
+  info2: 'Aucun compte n’est demandé et votre nom n’est jamais publié. Un identifiant aléatoire mesure les ouvertures de l’application, sans collecter votre nom, votre numéro ni votre position précise pour ces statistiques. Évitez de photographier des visages.',
   info3: 'Pas de réseau ? Votre signalement est gardé sur le téléphone et envoyé plus tard.',
   info4: 'En cas d’urgence vitale, appelez les secours (police 17, pompiers 18, SAMU 15).',
   install: 'Astuce : ajoutez l’application à votre écran d’accueil depuis le menu du navigateur.'
