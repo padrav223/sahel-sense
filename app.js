@@ -200,7 +200,7 @@ async function sendReport(item){
 let flushing = false;
 async function flushQueue(cb){
   if (flushing || !navigator.onLine) return; flushing = true;
-  try { for (const it of await qAll()) { try { await sendReport(it); await qDel(it.id); addMine(it.id); } catch (e) { if (e instanceof Fatal) await qDel(it.id); else break; } } }
+  try { for (const it of await qAll()) { try { await sendReport(it); await qDel(it.id); addMine(it.id); } catch (e) { if (e instanceof Fatal) { await qAdd({ ...it, lastError:String(e.message || e), failedAt:new Date().toISOString() }); console.warn('Signalement conservé dans la file locale après erreur:', e); continue; } else break; } } }
   finally { flushing = false; if (cb) cb(); }
 }
 
