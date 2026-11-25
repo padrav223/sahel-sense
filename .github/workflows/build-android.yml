@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: jamana-lakana-android
@@ -18,6 +19,23 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Remove previous public two-APK artifact
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data } = await github.rest.actions.listArtifactsForRepo({
+              owner, repo, per_page: 100
+            });
+            for (const artifact of data.artifacts) {
+              if (artifact.name === "jamana-lakana-two-apks") {
+                await github.rest.actions.deleteArtifact({
+                  owner, repo, artifact_id: artifact.id
+                });
+                core.info(`Deleted previous combined artifact: ${artifact.id}`);
+              }
+            }
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -82,10 +100,24 @@ jobs:
           build_app "citizen-build" "ml.jamana.lakana" "Jamana-Lakana-Citoyen" "index.html"
           build_app "admin-build" "ml.jamana.lakana.admin" "Jamana-Lakana-Administration" "pilotage.html"
 
-      - name: Publish both installable APKs
+      - name: Publish citizen APK as public download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: citoyen-v${{ github.run_number }}
+          name: Jamana Lakana — Application citoyenne
+          body: |
+            Application Android citoyenne de Jamana Lakana.
+
+            Cette publication contient uniquement l’APK destiné au public.
+            L’application de pilotage administratif n’est pas publiée ici.
+          files: artifacts/Jamana-Lakana-Citoyen.apk
+          fail_on_unmatched_files: true
+          make_latest: true
+
+      - name: Keep citizen APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jamana-lakana-two-apks
-          path: artifacts/*.apk
+          name: jamana-lakana-citizen-apk
+          path: artifacts/Jamana-Lakana-Citoyen.apk
           if-no-files-found: error
           retention-days: 30
