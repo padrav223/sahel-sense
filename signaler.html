@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d4938">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo-jamana.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Jamana Lakana — Faire un signalement</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -123,6 +123,7 @@ main{max-width:720px;padding:14px 14px calc(150px + env(safe-area-inset-bottom))
 </style>
 </head>
 <body>
+<div id="app-loader" role="status" aria-label="Chargement de Jamana Lakana"><div class="loader-inner"><img src="loader-jamana.svg" alt=""><span>JAMANA LAKANA</span></div></div>
 <header id="top" class="top"></header>
 <main>
 <div id="form">
@@ -361,5 +362,6 @@ addEventListener('online', () => flushQueue(updatePending));
 
 buildCats(); buildPhrases(); labels(); updatePending(); flushQueue(updatePending); getGps();
 </script>
+<script>(function(){const l=document.getElementById("app-loader");if(!l)return;const hide=()=>l.classList.add("is-hidden");addEventListener("load",()=>setTimeout(hide,250),{once:true});setTimeout(hide,6500)})();</script>
 </body>
 </html>
