@@ -51,8 +51,16 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Install Android and SVG tools
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+
+      - name: Generate current app icons from the official logo
+        run: |
+          rsvg-convert -w 192 -h 192 logo-jamana.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 logo-jamana.svg -o icon-512.png
 
       - name: Build both Android applications
         shell: bash
@@ -66,7 +74,7 @@ jobs:
             local entry_file="$4"
 
             mkdir -p "$app_dir/www"
-            cp index.html signaler.html pilotage.html app.js style.css sw.js manifest.webmanifest manifest-admin.webmanifest icon-192.png icon-512.png "$app_dir/www/"
+            cp index.html signaler.html pilotage.html app.js style.css sw.js manifest.webmanifest manifest-admin.webmanifest icon-192.png icon-512.png logo-jamana.svg loader-jamana.svg "$app_dir/www/"
             if [ "$entry_file" != "index.html" ]; then
               cp "$entry_file" "$app_dir/www/index.html"
             fi
@@ -87,6 +95,24 @@ jobs:
 
             npx cap add android
             npx cap sync android
+
+            # Replace Capacitor's default launcher artwork with Jamana Lakana.
+            local res="android/app/src/main/res"
+            local density size
+            for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              case "$density" in
+                mdpi) size=48 ;;
+                hdpi) size=72 ;;
+                xhdpi) size=96 ;;
+                xxhdpi) size=144 ;;
+                xxxhdpi) size=192 ;;
+              esac
+              mkdir -p "$res/mipmap-$density"
+              rsvg-convert -w "$size" -h "$size" ../logo-jamana.svg -o "$res/mipmap-$density/ic_launcher.png"
+              cp "$res/mipmap-$density/ic_launcher.png" "$res/mipmap-$density/ic_launcher_round.png"
+            done
+            # Force Android to use the generated density-specific PNG icons.
+            rm -f "$res/mipmap-anydpi-v26/ic_launcher.xml" "$res/mipmap-anydpi-v26/ic_launcher_round.xml"
 
             sed -i '/<application/i\\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n    <uses-permission android:name="android.permission.CAMERA" />\\n    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
 
