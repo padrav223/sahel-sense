@@ -139,3 +139,12 @@ input,select,textarea,button{max-width:100%}
 .toolbar,.scroll-x{max-width:100%;overscroll-behavior-x:contain}
 #map,.leaflet-container{max-width:100%}
 @media(max-width:380px){.item{gap:7px;padding:9px}.item img,.item .ph{width:56px;height:56px}.item .side{max-width:82px}}
+
+
+/* Identité Jamana Lakana : écran de chargement */
+#app-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f5f7f4;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+#app-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#app-loader .loader-inner{display:grid;justify-items:center;gap:14px}
+#app-loader img{width:116px;height:116px;display:block}
+#app-loader span{font-size:12px;font-weight:800;letter-spacing:2px;color:#0d4938}
+@media(prefers-reduced-motion:reduce){#app-loader{transition:none}}
