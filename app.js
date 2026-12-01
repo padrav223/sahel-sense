@@ -135,7 +135,7 @@ function pinHtml(r){
 }
 
 /* ---------- En-tête + navigation ---------- */
-const LOGO = `<img class="logo" src="logo-jamana.svg" alt="Logo Jamana Lakana" width="42" height="42">`;
+const LOGO = `<img class="logo" src="logo-jamana.svg?v=2" alt="Logo Jamana Lakana" width="42" height="42">`;
 function chrome(active){
   $('top').innerHTML = `<div class="row">${LOGO}<div class="brand"><b>Jamana <i>Lakana</i></b><small data-i18n="tag"></small></div>
     <div class="lang"><button data-l="fr" class="on" aria-label="Français">FR</button></div></div><div class="stripe"></div>`;
